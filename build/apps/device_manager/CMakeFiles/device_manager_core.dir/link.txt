@@ -1,0 +1,2 @@
+/usr/bin/ar qc ../../../lib/libdevice_manager_core.a  CMakeFiles/device_manager_core.dir/DeviceMessageCodec.cc.o CMakeFiles/device_manager_core.dir/DeviceProtocol.cc.o CMakeFiles/device_manager_core.dir/DeviceRegistry.cc.o CMakeFiles/device_manager_core.dir/DeviceServer.cc.o CMakeFiles/device_manager_core.dir/DeviceSession.cc.o
+/usr/bin/ranlib ../../../lib/libdevice_manager_core.a

@@ -1,0 +1,64 @@
+#pragma once
+
+#include <atomic>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+
+#include "DeviceMessageCodec.h"
+#include "DeviceRegistry.h"
+#include "TcpServer.h"
+#include "noncopyable.h"
+
+class DeviceSession;
+
+class DeviceServer : noncopyable
+{
+public:
+    DeviceServer(
+        EventLoop *loop,
+        const InetAddress &listenAddress,
+        int ioThreads);
+
+    void start();
+
+private:
+    // 这是"所有 TCP 连接的会话表"，键使用 TcpConnection 的唯一 name。
+    // 它与 registry_ 不同：新连接尚未注册时也会先存在于这里。
+    using SessionMap =
+        std::unordered_map<std::string, std::shared_ptr<DeviceSession>>;
+
+    void onConnection(const TcpConnectionPtr &connection);
+    void onFrame(
+        const TcpConnectionPtr &connection,
+        const std::string &body,
+        Timestamp receiveTime);
+    void onFrameError(
+        const TcpConnectionPtr &connection,
+        uint32_t bodyLength);
+    void handleRegister(
+        const TcpConnectionPtr &connection,
+        const std::shared_ptr<DeviceSession> &session,
+        const std::string &body);
+    std::shared_ptr<DeviceSession> findSession(
+        const TcpConnectionPtr &connection) const;
+    void sendError(
+        const TcpConnectionPtr &connection,
+        const std::string &code,
+        const std::string &message);
+
+    TcpServer server_;
+    DeviceMessageCodec codec_;
+
+    // registry_ 只保存注册成功、业务意义上在线的设备。
+    DeviceRegistry registry_;
+
+    // sessionsByConnection_ 会被多个 IO 线程的连接回调访问，需要单独加锁。
+    mutable std::mutex sessionsMutex_;
+    SessionMap sessionsByConnection_;
+
+    // 多 IO 线程都会更新计数，因此使用 atomic 避免普通整数的数据竞争。
+    std::atomic<uint64_t> receivedFrames_;
+    std::atomic<uint64_t> rejectedFrames_;
+};

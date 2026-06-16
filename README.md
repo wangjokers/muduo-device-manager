@@ -139,4 +139,92 @@
 
 **本文档仅为星球内部专享，大家可以加入[知识星球](https://programmercarl.com/other/kstar.html)里获取，在星球置顶**
 
+## 应用层基础示例
 
+当前项目在原 TCP EchoServer 之外，增加了两个彼此独立的示例：
+
+- `http_health_server`：监听 `127.0.0.1:8081`，提供最小 `GET /health`。
+- `framed_echo_server`：监听 `127.0.0.1:8082`，使用 `4 字节网络序长度 + Body` 分帧并回显。
+
+### 编译
+
+```bash
+cmake -S . -B build
+cmake --build build -j
+```
+
+生成的程序位于 `example/`：
+
+```text
+example/testserver
+example/http_health_server
+example/framed_echo_server
+```
+
+原 EchoServer 仍监听 `127.0.0.1:8080`：
+
+```bash
+LD_LIBRARY_PATH=./lib ./example/testserver
+printf 'hello' | nc 127.0.0.1 8080
+```
+
+### 运行和验证 HTTP Health Server
+
+```bash
+LD_LIBRARY_PATH=./lib ./example/http_health_server
+```
+
+另开终端验证：
+
+```bash
+curl -i http://127.0.0.1:8081/health
+curl -i http://127.0.0.1:8081/unknown
+```
+
+`/health` 返回 JSON，并包含当前连接数、累计连接数、累计请求数和解析失败数。
+
+### 运行和验证 framed echo
+
+```bash
+LD_LIBRARY_PATH=./lib ./example/framed_echo_server
+```
+
+下面的客户端会把两个完整帧一次发送，验证粘包拆分和逐帧回显：
+
+```bash
+python3 - <<'PY'
+import socket
+import struct
+
+messages = [b"first", b"second"]
+payload = b"".join(struct.pack("!I", len(msg)) + msg for msg in messages)
+
+def recv_exact(sock, size):
+    data = b""
+    while len(data) < size:
+        chunk = sock.recv(size - len(data))
+        if not chunk:
+            raise RuntimeError("unexpected EOF")
+        data += chunk
+    return data
+
+with socket.create_connection(("127.0.0.1", 8082)) as sock:
+    sock.sendall(payload)
+    for expected in messages:
+        header = recv_exact(sock, 4)
+        length = struct.unpack("!I", header)[0]
+        body = recv_exact(sock, length)
+        print(body.decode(), body == expected)
+PY
+```
+
+### 当前能力边界
+
+这些示例只提供最小 HTTP 健康检查、进程内原子指标和 TCP 消息边界处理。当前没有实现完整 HTTP/1.1、通用路由、JSON 业务模型、SS7、ISUP、SIP、呼叫会话或协议映射。
+
+## 设备管理应用
+
+`apps/device_manager/` 基于现有网络库实现了“边缘设备状态采集与配置一致性平台”
+Stage 1，包括长度字段协议、设备注册、在线设备表、重复 ID 拒绝、断开清理和
+Mock Device Agent。构建、运行、测试结果和当前边界见
+[`apps/device_manager/README.md`](apps/device_manager/README.md)。

@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/mock_device_agent.dir/mock_device_agent.cc.o CMakeFiles/mock_device_agent.dir/DeviceProtocol.cc.o  -o mock_device_agent  -lpthread 

@@ -6,6 +6,8 @@ project(muduo-core) #锁定项目的工作目录
 set (CMAKE_CXX_STANDARD 11) 
 set (CMAKE_CXX_STANDARD_REQUIRED True)
 
+enable_testing()
+
 #链接必要的库，比如刚刚我们写好的在src文件Cmakelists中muduo-core_lib静态库，还有全局链接库
 set(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/lib)
 #示例静态库的输出
@@ -18,3 +20,4 @@ set(LIBS
 #添加子目录
 add_subdirectory(src)
 add_subdirectory(example)
+add_subdirectory(apps/device_manager)

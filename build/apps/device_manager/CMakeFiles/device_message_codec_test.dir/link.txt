@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/device_message_codec_test.dir/tests/DeviceMessageCodecTest.cc.o  -o device_message_codec_test  -Wl,-rpath,/home/yiran/muduo/muduo-core/lib ../../../lib/libdevice_manager_core.a ../../../lib/libmuduo_core.so -lpthread 

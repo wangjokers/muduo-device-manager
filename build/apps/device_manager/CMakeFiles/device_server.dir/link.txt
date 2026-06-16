@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/device_server.dir/device_server_main.cc.o  -o device_server  -Wl,-rpath,/home/yiran/muduo/muduo-core/lib ../../../lib/libdevice_manager_core.a ../../../lib/libmuduo_core.so -lpthread 

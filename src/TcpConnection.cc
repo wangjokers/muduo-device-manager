@@ -157,6 +157,29 @@ void TcpConnection::shutdownInLoop()
     }
 }
 
+void TcpConnection::forceClose()
+{
+    if (state_ == kConnected || state_ == kDisconnecting)
+    {
+        setState(kDisconnecting);
+
+        // TcpConnection/Channel 只能在所属 EventLoop 线程中安全地修改。
+        // shared_from_this() 让排队等待执行期间连接对象保持存活。
+        loop_->queueInLoop(
+            std::bind(&TcpConnection::forceCloseInLoop, shared_from_this()));
+    }
+}
+
+void TcpConnection::forceCloseInLoop()
+{
+    if (state_ == kConnected || state_ == kDisconnecting)
+    {
+        // 复用正常关闭路径：触发 connectionCallback_ 做业务清理，
+        // 再由 TcpServer 的 closeCallback_ 从连接表中移除连接。
+        handleClose();
+    }
+}
+
 // 连接建立
 void TcpConnection::connectEstablished()
 {

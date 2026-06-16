@@ -1,0 +1,35 @@
+Start testing: Jun 15 21:53 CST
+----------------------------------------------------------
+1/2 Testing: device_message_codec_test
+1/2 Test: device_message_codec_test
+Command: "/home/yiran/muduo/muduo-core/build/apps/device_manager/device_message_codec_test"
+Directory: /home/yiran/muduo/muduo-core/build/apps/device_manager
+"device_message_codec_test" start time: Jun 15 21:53 CST
+Output:
+----------------------------------------------------------
+DeviceMessageCodec tests passed: 6 scenarios
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"device_message_codec_test" end time: Jun 15 21:53 CST
+"device_message_codec_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: device_manager_integration_test
+2/2 Test: device_manager_integration_test
+Command: "/home/yiran/.pyenv/shims/python3" "/home/yiran/muduo/muduo-core/apps/device_manager/tests/integration_test.py" "--server" "/home/yiran/muduo/muduo-core/build/apps/device_manager/device_server" "--agent" "/home/yiran/muduo/muduo-core/build/apps/device_manager/mock_device_agent"
+Directory: /home/yiran/muduo/muduo-core/build/apps/device_manager
+"device_manager_integration_test" start time: Jun 15 21:53 CST
+Output:
+----------------------------------------------------------
+integration passed: max_concurrent_devices=5 successful_registrations=10 duplicate_rejected=1 partial_frame=1 sticky_frames=2 sent_valid_frames=12 parsed_frames=12 invalid_lengths_closed=2 final_online_devices=0
+<end of output>
+Test time =   3.66 sec
+----------------------------------------------------------
+Test Passed.
+"device_manager_integration_test" end time: Jun 15 21:53 CST
+"device_manager_integration_test" time elapsed: 00:00:03
+----------------------------------------------------------
+
+End testing: Jun 15 21:53 CST

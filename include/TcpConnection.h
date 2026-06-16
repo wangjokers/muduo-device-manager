@@ -42,6 +42,9 @@ public:
     
     // 关闭半连接
     void shutdown();
+    // 立即关闭异常连接。调用者可能在其他线程，所以真正的关闭动作
+    // 会投递到该 TcpConnection 所属的 EventLoop 中执行。
+    void forceClose();
 
     void setConnectionCallback(const ConnectionCallback &cb)
     { connectionCallback_ = cb; }
@@ -76,6 +79,7 @@ private:
 
     void sendInLoop(const void *data, size_t len);
     void shutdownInLoop();
+    void forceCloseInLoop();
     void sendFileInLoop(int fileDescriptor, off_t offset, size_t count);
     EventLoop *loop_; // 这里是baseloop还是subloop由TcpServer中创建的线程数决定 若为多Reactor 该loop_指向subloop 若为单Reactor 该loop_指向baseloop
     const std::string name_;
