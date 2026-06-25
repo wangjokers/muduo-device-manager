@@ -1,17 +1,21 @@
-# 边缘设备状态采集与配置一致性平台 - Stage 1
+# 边缘设备状态采集与配置一致性平台 - Stage 4
 
 ## 项目目标
 
-Stage 1 在现有 muduo 风格网络库之上完成最小设备接入闭环：
+Stage 4 在现有 muduo 风格网络库之上完成设备接入、注册、心跳保活、超时下线和状态上报闭环：
 
 - 设备通过 TCP 连接到 `DeviceServer`；
 - 应用层按长度字段恢复消息边界；
 - Mock Device Agent 发送注册信息并接收 `register_ack`；
 - 注册成功的会话进入在线设备表；
+- 设备发送 `heartbeat` 刷新 `lastSeen` 并接收 `heartbeat_ack`；
+- 服务端通过 `TimerQueue` 周期扫描超时设备并关闭连接；
+- 设备发送 `status_report` 上报最新运行状态并接收 `status_ack`；
 - 重复 `device_id` 被拒绝；
 - 连接断开后按连接身份清理在线状态。
 
-当前只实现设备接入和注册，不包含心跳、状态采集、配置快照或配置差异检测。
+当前已实现设备接入、注册、心跳、TimerQueue 超时下线和状态上报，不包含
+配置快照、配置差异检测或真实树莓派 Agent。
 
 ## 架构与边界
 
@@ -27,9 +31,9 @@ Mock Device Agent
 
 网络库负责 epoll Reactor、连接生命周期、IO 线程池和字节缓冲。
 `apps/device_manager` 负责消息分帧、Body 解析、设备会话和在线设备表。
-网络核心原本只有优雅关闭写端的 `shutdown()`。为确保非法长度连接不等待对端退出，
-本轮仅为 `TcpConnection` 增加线程安全的 `forceClose()`，将实际关闭投递到连接所属
-EventLoop；其余 Stage 1 逻辑均位于应用层。
+网络核心原本只有优雅关闭写端的 `shutdown()`。为确保非法长度和心跳超时连接不等待对端退出，
+项目为 `TcpConnection` 增加线程安全的 `forceClose()`，将实际关闭投递到连接所属
+EventLoop；心跳、`lastSeen` 和超时扫描逻辑均位于应用层。
 
 仓库没有现成 JSON 库，因此 Body 暂时使用逐行 `key=value` 格式。
 Codec 与 Body 解析已解耦，后续可以替换为 JSON；当前实现和简历描述均不声称支持 JSON。
@@ -76,6 +80,43 @@ status=rejected
 reason=duplicate_device_id
 ```
 
+心跳请求：
+
+```text
+type=heartbeat
+device_id=device-001
+```
+
+心跳响应：
+
+```text
+type=heartbeat_ack
+status=ok
+device_id=device-001
+server_time=2026/06/18 12:00:00
+```
+
+状态上报请求：
+
+```text
+type=status_report
+device_id=device-001
+cpu_usage=12.5
+memory_usage=45.0
+disk_usage=60.2
+temperature=48.6
+uptime_seconds=3600
+```
+
+状态上报响应：
+
+```text
+type=status_ack
+status=ok
+device_id=device-001
+server_time=2026/06/24 12:00:00
+```
+
 ## 注册流程
 
 1. 连接建立时创建未注册的 `DeviceSession`。
@@ -83,7 +124,11 @@ reason=duplicate_device_id
 3. `DeviceProtocol` 解析 `type` 和注册字段。
 4. `DeviceRegistry::add` 在互斥锁保护下检查重复 ID。
 5. 注册成功后会话才进入在线设备表，并返回 `register_ack`。
-6. 连接断开时，Registry 仅在设备 ID 和连接对象同时匹配时删除会话。
+6. 注册成功、收到合法心跳或收到合法状态上报时更新 `DeviceSession::lastSeen`。
+7. 心跳必须来自已注册连接，且 `device_id` 必须与会话注册 ID 一致。
+8. 状态上报必须来自已注册连接，且 `device_id` 必须与会话注册 ID 一致。
+9. `TimerQueue` 定期查找超过心跳超时时间的会话，并通过 `forceClose()` 关闭连接。
+10. 连接断开时，Registry 仅在设备 ID 和连接对象同时匹配时删除会话。
 
 ## 编译
 
@@ -108,17 +153,23 @@ build/apps/device_manager/device_message_codec_test
 ./build/apps/device_manager/device_server \
   --host 127.0.0.1 \
   --port 9000 \
-  --threads 3
+  --threads 3 \
+  --heartbeat-timeout-seconds 30 \
+  --heartbeat-scan-seconds 5
 ```
 
 启动一个 Agent：
 
 ```bash
 ./build/apps/device_manager/mock_device_agent \
-  --host 127.0.0.1 \
-  --port 9000 \
-  --device-id device-001 \
-  --hold-seconds 5
+    --host 127.0.0.1 \
+    --port 9000 \
+    --device-id device-001 \
+    --heartbeat-count 3 \
+    --heartbeat-interval-ms 1000 \
+    --status-count 2 \
+    --status-interval-ms 1000 \
+    --hold-seconds 5
 ```
 
 同时启动 5 个不同设备：
@@ -157,7 +208,7 @@ python3 apps/device_manager/tests/integration_test.py \
   --agent ./build/apps/device_manager/mock_device_agent
 ```
 
-集成脚本实际启动 DeviceServer 和 Mock Agent，并覆盖：
+现有集成脚本保持 Stage 1 覆盖范围，实际启动 DeviceServer 和 Mock Agent，并覆盖：
 
 - 单设备注册及断开清理；
 - 5 个 Agent 并发接入；
@@ -167,9 +218,155 @@ python3 apps/device_manager/tests/integration_test.py \
 - Body Length 为 0 和 65537；
 - 非法连接关闭后再次接入正常设备。
 
-## 2026-06-15 实测结果
+心跳能力可以按下面的手动用例验证。
 
-环境：GCC 9.4.0、CMake/CTest 3.16.3、Linux 本机回环地址。
+### ST2-01 正常心跳
+
+目的：验证注册成功后，设备发送 heartbeat，服务端返回 heartbeat_ack 并刷新 lastSeen。
+
+启动服务端：
+
+```bash
+./build/apps/device_manager/device_server \
+  --host 127.0.0.1 \
+  --port 9000 \
+  --threads 3 \
+  --heartbeat-timeout-seconds 10 \
+  --heartbeat-scan-seconds 1
+```
+
+另开终端启动 Agent：
+
+```bash
+./build/apps/device_manager/mock_device_agent \
+  --host 127.0.0.1 \
+  --port 9000 \
+  --device-id st2-normal-001 \
+  --heartbeat-count 3 \
+  --heartbeat-interval-ms 1000 \
+  --hold-seconds 1
+```
+
+预期 Agent 输出：
+
+```text
+register_ack device_id=st2-normal-001 status=ok online_devices=1
+heartbeat_ack device_id=st2-normal-001 status=ok server_time=...
+heartbeat_ack device_id=st2-normal-001 status=ok server_time=...
+heartbeat_ack device_id=st2-normal-001 status=ok server_time=...
+```
+
+预期服务端日志包含：
+
+```text
+device_registered device_id=st2-normal-001
+device_heartbeat device_id=st2-normal-001
+device_connection_down connection=... device_id=st2-normal-001 registry_removed=true
+```
+
+### ST2-02 未注册心跳
+
+目的：验证连接还没 register 就发 heartbeat 会被拒绝。
+
+```bash
+./build/apps/device_manager/mock_device_agent \
+  --host 127.0.0.1 \
+  --port 9000 \
+  --device-id st2-unregistered-001 \
+  --skip-register
+```
+
+预期 Agent 输出：
+
+```text
+heartbeat_error device_id=st2-unregistered-001 code=unregistered_device message=heartbeat requires successful registration
+```
+
+该命令预期返回非 0，因为它收到了服务端 error 响应。
+
+### ST2-03 心跳 device_id 不匹配
+
+目的：验证同一条连接注册成 A 后，不能用 B 的 device_id 发送 heartbeat。
+
+```bash
+./build/apps/device_manager/mock_device_agent \
+  --host 127.0.0.1 \
+  --port 9000 \
+  --device-id st2-mismatch-001 \
+  --heartbeat-device-id another-device \
+  --heartbeat-count 1 \
+  --hold-seconds 0
+```
+
+预期 Agent 输出：
+
+```text
+register_ack device_id=st2-mismatch-001 status=ok online_devices=1
+heartbeat_error device_id=another-device code=heartbeat_device_mismatch message=heartbeat device_id does not match registered session
+```
+
+### ST2-04 多设备并发心跳
+
+目的：验证多个设备同时注册和心跳时，Registry 与 lastSeen 更新仍然可用。
+
+```bash
+for i in 1 2 3 4 5; do
+  ./build/apps/device_manager/mock_device_agent \
+    --host 127.0.0.1 \
+    --port 9000 \
+    --device-id "st2-batch-00${i}" \
+    --heartbeat-count 2 \
+    --heartbeat-interval-ms 500 \
+    --hold-seconds 1 &
+done
+wait
+```
+
+预期结果：
+
+```text
+每个 Agent 都输出 register_ack status=ok
+每个 Agent 都输出 2 次 heartbeat_ack status=ok
+服务端日志出现 online_devices=5
+所有连接退出后，服务端日志最终出现 online_devices=0
+```
+
+### ST2-05 心跳超时下线
+
+目的：验证注册后不再发送 heartbeat，超过超时时间后服务端主动关闭连接并清理在线表。
+
+建议单独启动一个短超时服务端：
+
+```bash
+./build/apps/device_manager/device_server \
+  --host 127.0.0.1 \
+  --port 9001 \
+  --threads 3 \
+  --heartbeat-timeout-seconds 3 \
+  --heartbeat-scan-seconds 1
+```
+
+另开终端启动不发送心跳、保持连接的 Agent：
+
+```bash
+./build/apps/device_manager/mock_device_agent \
+  --host 127.0.0.1 \
+  --port 9001 \
+  --device-id st2-timeout-001 \
+  --hold-seconds 8
+```
+
+预期服务端日志包含：
+
+```text
+device_registered device_id=st2-timeout-001
+device_timeout device_id=st2-timeout-001
+device_connection_down connection=... device_id=st2-timeout-001 registry_removed=true
+```
+
+## 测试记录
+
+2026-06-15 的 Stage 1 环境：GCC 9.4.0、CMake/CTest 3.16.3、Linux 本机回环地址。
 
 ```text
 DeviceMessageCodec tests passed: 6 scenarios
@@ -182,6 +379,17 @@ final_online_devices=0
 `ctest --output-on-failure` 结果为 2/2 测试通过。这里的 10 次成功注册和
 12 个有效帧是整个集成脚本多个场景的累计值，不是并发连接规模或性能数据。
 
+当前 CTest 覆盖 Codec、TimerQueue、设备超时、状态上报和原有集成路径。重新构建并通过后，
+测试列表会包含：
+
+```text
+device_message_codec_test
+timer_queue_test
+device_server_timeout_test
+device_status_report_test
+device_manager_integration_test
+```
+
 ## 已完成
 
 - 4 字节网络序长度字段协议；
@@ -189,16 +397,18 @@ final_online_devices=0
 - 64 KiB Body 上限和非法长度关闭；
 - DeviceServer、DeviceSession、线程安全 DeviceRegistry；
 - 注册成功/拒绝响应和未知消息错误响应；
+- 心跳请求、心跳响应和 `lastSeen` 更新；
+- `TimerQueue` 心跳超时扫描和过期连接关闭；
+- 状态上报请求、状态响应和最新状态保存；
 - 重复设备 ID 拒绝；
 - 按连接匹配的断开清理；
 - Linux socket Mock Device Agent；
-- Codec 单测和端到端集成测试。
+- Codec、TimerQueue、超时下线、状态上报和端到端集成测试。
 
 ## 尚未完成
 
 - JSON Body；
-- 心跳、空闲超时和离线判定；
-- 设备状态周期采集；
+- 真实树莓派/Linux Agent 状态采集；
 - 配置快照与版本管理；
 - 配置差异检测和告警；
 - 持久化、HTTP API 和前端页面；
@@ -206,6 +416,6 @@ final_online_devices=0
 
 ## 后续规划
 
-Stage 2 可增加心跳消息、最后活跃时间和超时下线；随后增加状态上报模型，
-再实现期望配置、设备实配快照和字段级差异检测。每一步继续保持业务协议与
-网络库核心解耦，并为新增状态迁移补充可重复测试。
+后续可实现树莓派/Linux Agent，从 `/proc`、`/sys` 和 `statvfs()` 采集真实状态并通过
+`status_report` 上报；随后增加期望配置、设备实配快照和字段级差异检测。每一步继续保持
+业务协议与网络库核心解耦，并为新增状态迁移补充可重复测试。

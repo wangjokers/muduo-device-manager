@@ -1,10 +1,33 @@
 #pragma once
 
+#include <mutex>
 #include <string>
 
 #include "Callbacks.h"
+#include "DeviceProtocol.h"
 #include "Timestamp.h"
 #include "noncopyable.h"
+
+struct DeviceStatusSnapshot
+{
+    bool valid;
+    double cpuUsage;
+    double memoryUsage;
+    double diskUsage;
+    double temperature;
+    uint64_t uptimeSeconds;
+    Timestamp reportedAt;
+
+    DeviceStatusSnapshot()
+        : valid(false)
+        , cpuUsage(0.0)
+        , memoryUsage(0.0)
+        , diskUsage(0.0)
+        , temperature(0.0)
+        , uptimeSeconds(0)
+    {
+    }
+};
 
 class DeviceSession : noncopyable
 {
@@ -13,17 +36,24 @@ public:
         const TcpConnectionPtr &connection,
         const Timestamp &connectedAt);
 
-    const std::string &deviceId() const { return deviceId_; }
-    const std::string &deviceType() const { return deviceType_; }
-    const std::string &softwareVersion() const { return softwareVersion_; }
-    const TcpConnectionPtr &connection() const { return connection_; }
-    bool registered() const { return registered_; }
-    const Timestamp &connectedAt() const { return connectedAt_; }
+    std::string deviceId() const;
+    std::string deviceType() const;
+    std::string softwareVersion() const;
+    TcpConnectionPtr connection() const;
+    bool registered() const;
+    Timestamp connectedAt() const;
+    Timestamp lastSeen() const;
+    DeviceStatusSnapshot latestStatus() const;
+    bool expired(const Timestamp &now, int timeoutSeconds) const;
 
     void completeRegistration(
         const std::string &deviceId,
         const std::string &deviceType,
         const std::string &softwareVersion);
+    void updateLastSeen(const Timestamp &seenAt);
+    void updateStatus(
+        const StatusReportRequest &status,
+        const Timestamp &reportedAt);
 
 private:
     // TCP 连接刚建立时只有 connection_ 和 connectedAt_ 有值。
@@ -38,6 +68,9 @@ private:
 
     // "TCP 已连接" 不等于 "设备在线"。只有注册成功才会变为 true，
     // 并允许 Session 进入 DeviceRegistry。
+    mutable std::mutex mutex_;
     bool registered_;
     Timestamp connectedAt_;
+    Timestamp lastSeen_;
+    DeviceStatusSnapshot latestStatus_;
 };

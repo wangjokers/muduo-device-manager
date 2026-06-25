@@ -29,6 +29,26 @@ target_compile_options(device_message_codec_test PRIVATE -Wall -Wextra)
 
 add_test(NAME device_message_codec_test COMMAND device_message_codec_test)
 
+add_executable(timer_queue_test tests/TimerQueueTest.cc)
+target_link_libraries(timer_queue_test muduo_core ${LIBS})
+target_compile_options(timer_queue_test PRIVATE -Wall -Wextra)
+
+add_test(NAME timer_queue_test COMMAND timer_queue_test)
+
+add_executable(device_server_timeout_test tests/DeviceServerTimeoutTest.cc)
+target_link_libraries(device_server_timeout_test device_manager_core muduo_core ${LIBS})
+target_compile_options(device_server_timeout_test PRIVATE -Wall -Wextra)
+
+add_test(NAME device_server_timeout_test COMMAND device_server_timeout_test)
+set_tests_properties(device_server_timeout_test PROPERTIES TIMEOUT 10)
+
+add_executable(device_status_report_test tests/DeviceStatusReportTest.cc)
+target_link_libraries(device_status_report_test device_manager_core muduo_core ${LIBS})
+target_compile_options(device_status_report_test PRIVATE -Wall -Wextra)
+
+add_test(NAME device_status_report_test COMMAND device_status_report_test)
+set_tests_properties(device_status_report_test PROPERTIES TIMEOUT 15)
+
 find_program(PYTHON3_EXECUTABLE NAMES python3)
 if(PYTHON3_EXECUTABLE)
     add_test(

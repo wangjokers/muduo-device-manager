@@ -72,7 +72,35 @@ std::vector<DeviceSummary> DeviceRegistry::summaries() const
         summary.peerAddress =
             item.second->connection()->peerAddress().toIpPort();
         summary.connectedAt = item.second->connectedAt().toString();
+        summary.lastSeen = item.second->lastSeen().toString();
+        const DeviceStatusSnapshot status = item.second->latestStatus();
+        summary.hasStatus = status.valid;
+        if (status.valid)
+        {
+            summary.cpuUsage = status.cpuUsage;
+            summary.memoryUsage = status.memoryUsage;
+            summary.diskUsage = status.diskUsage;
+            summary.temperature = status.temperature;
+            summary.uptimeSeconds = status.uptimeSeconds;
+            summary.reportedAt = status.reportedAt.toString();
+        }
         result.push_back(summary);
+    }
+    return result;
+}
+
+std::vector<std::shared_ptr<DeviceSession>> DeviceRegistry::expiredSessions(
+    const Timestamp &now,
+    int timeoutSeconds) const
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::vector<std::shared_ptr<DeviceSession>> result;
+    for (SessionMap::const_reference item : sessions_)
+    {
+        if (item.second->expired(now, timeoutSeconds))
+        {
+            result.push_back(item.second);
+        }
     }
     return result;
 }

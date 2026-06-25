@@ -22,6 +22,7 @@
 | `TcpServer` | `include/TcpServer.h` | `src/TcpServer.cc` | 对外服务器封装，管理连接和线程池 |
 | `TcpConnection` | `include/TcpConnection.h` | `src/TcpConnection.cc` | 单条 TCP 连接的读写和关闭 |
 | `Buffer` | `include/Buffer.h` | `src/Buffer.cc` | 输入/输出缓冲区 |
+| `TimerQueue` | `include/TimerQueue.h` | `src/TimerQueue.cc` | 基于 timerfd 的 EventLoop 定时器队列 |
 | `EventLoopThreadPool` | `include/EventLoopThreadPool.h` | `src/EventLoopThreadPool.cc` | one loop per thread 线程池 |
 | `Logger` | `include/Logger.h` | `src/Logger.cc` | 基础日志宏 |
 
@@ -46,6 +47,20 @@ EventLoop::loop()
 - `Channel` 表示一个 fd 及其感兴趣的事件和回调。
 
 应用层不直接操作 epoll，而是通过 `TcpServer` 注册连接回调、消息回调和写完成回调。
+
+定时器也走同一条 Reactor 路径：
+
+```text
+EventLoop::runEvery()
+  -> TimerQueue::addTimer()
+  -> timerfd_settime()
+  -> epoll_wait() 返回 timerfd 对应 Channel
+  -> Channel::handleEvent()
+  -> TimerQueue::handleRead()
+  -> 执行到期回调
+```
+
+这意味着 socket 读写事件和定时事件都被 `EventLoop` 统一调度。
 
 ## 3. EventLoop 和 Channel 的关系
 
@@ -217,6 +232,7 @@ EventLoop::queueInLoop()
 - TCP 服务端；
 - 多连接管理；
 - IO 线程池；
+- `timerfd` 定时器队列；
 - 输入/输出缓冲区；
 - 基础日志。
 

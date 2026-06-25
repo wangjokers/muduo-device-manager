@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Debug",
+      "type": "shell",
+      "command": "TOOLCHAIN=\"$HOME/.local/toolchains/gcc13-cxx\" BUILD_DIR=/tmp/muduo-device-manager-debug; CXX=\"$TOOLCHAIN/usr/bin/x86_64-linux-gnu-g++-13\" CXXFLAGS=\"-fno-use-linker-plugin -B$TOOLCHAIN/usr/libexec/gcc/x86_64-linux-gnu/13/ -B/usr/lib/gcc/x86_64-linux-gnu/13/ -isystem /usr/lib/gcc/x86_64-linux-gnu/13/include -isystem $TOOLCHAIN/usr/include/c++/13 -isystem $TOOLCHAIN/usr/include/x86_64-linux-gnu/c++/13\" cmake -S . -B \"$BUILD_DIR\" -DCMAKE_BUILD_TYPE=Debug && cmake --build \"$BUILD_DIR\" -j2",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "/usr/bin/bash",
+          "args": [
+            "-lc"
+          ]
+        }
+      },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

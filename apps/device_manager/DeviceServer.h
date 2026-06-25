@@ -7,7 +7,9 @@
 #include <unordered_map>
 
 #include "DeviceMessageCodec.h"
+#include "DeviceProtocol.h"
 #include "DeviceRegistry.h"
+#include "TimerId.h"
 #include "TcpServer.h"
 #include "noncopyable.h"
 
@@ -19,7 +21,10 @@ public:
     DeviceServer(
         EventLoop *loop,
         const InetAddress &listenAddress,
-        int ioThreads);
+        int ioThreads,
+        int heartbeatTimeoutSeconds = 0,
+        int heartbeatScanSeconds = 1);
+    ~DeviceServer();
 
     void start();
 
@@ -41,13 +46,27 @@ private:
         const TcpConnectionPtr &connection,
         const std::shared_ptr<DeviceSession> &session,
         const std::string &body);
+    void handleHeartbeat(
+        const TcpConnectionPtr &connection,
+        const std::shared_ptr<DeviceSession> &session,
+        const DeviceFields &fields,
+        Timestamp receiveTime);
+    void handleStatusReport(
+        const TcpConnectionPtr &connection,
+        const std::shared_ptr<DeviceSession> &session,
+        const DeviceFields &fields,
+        Timestamp receiveTime);
     std::shared_ptr<DeviceSession> findSession(
         const TcpConnectionPtr &connection) const;
     void sendError(
         const TcpConnectionPtr &connection,
         const std::string &code,
         const std::string &message);
+    void startTimeoutScanner();
+    void stopTimeoutScanner();
+    void checkHeartbeatTimeouts();
 
+    EventLoop *loop_;
     TcpServer server_;
     DeviceMessageCodec codec_;
 
@@ -61,4 +80,8 @@ private:
     // 多 IO 线程都会更新计数，因此使用 atomic 避免普通整数的数据竞争。
     std::atomic<uint64_t> receivedFrames_;
     std::atomic<uint64_t> rejectedFrames_;
+    int heartbeatTimeoutSeconds_;
+    int heartbeatScanSeconds_;
+    bool timeoutScannerStarted_;
+    TimerId timeoutScannerTimerId_;
 };

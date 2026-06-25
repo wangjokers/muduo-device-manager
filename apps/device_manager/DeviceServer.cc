@@ -2,14 +2,18 @@
 
 #include "DeviceProtocol.h"
 #include "DeviceSession.h"
+#include "EventLoop.h"
 #include "Logger.h"
 #include "TcpConnection.h"
 
 DeviceServer::DeviceServer(
     EventLoop *loop,
     const InetAddress &listenAddress,
-    int ioThreads)
-    : server_(loop, listenAddress, "DeviceServer", TcpServer::kReusePort)
+    int ioThreads,
+    int heartbeatTimeoutSeconds,
+    int heartbeatScanSeconds)
+    : loop_(loop)
+    , server_(loop, listenAddress, "DeviceServer", TcpServer::kReusePort)
     , codec_(
           std::bind(
               &DeviceServer::onFrame,
@@ -24,6 +28,9 @@ DeviceServer::DeviceServer(
               std::placeholders::_2))
     , receivedFrames_(0)
     , rejectedFrames_(0)
+    , heartbeatTimeoutSeconds_(heartbeatTimeoutSeconds)
+    , heartbeatScanSeconds_(heartbeatScanSeconds < 1 ? 1 : heartbeatScanSeconds)
+    , timeoutScannerStarted_(false)
 {
     // TcpServer 的 connection callback 在连接建立和断开时都会调用，
     // 通过 connection->connected() 区分当前是哪一种事件。
@@ -47,7 +54,13 @@ DeviceServer::DeviceServer(
 
 void DeviceServer::start()
 {
+    startTimeoutScanner();
     server_.start();
+}
+
+DeviceServer::~DeviceServer()
+{
+    stopTimeoutScanner();
 }
 
 void DeviceServer::onConnection(const TcpConnectionPtr &connection)
@@ -110,7 +123,7 @@ void DeviceServer::onConnection(const TcpConnectionPtr &connection)
 void DeviceServer::onFrame(
     const TcpConnectionPtr &connection,
     const std::string &body,
-    Timestamp)
+    Timestamp receiveTime)
 {
     // fetch_add 是原子自增，多 IO 线程同时执行也不会产生数据竞争。
     receivedFrames_.fetch_add(1);
@@ -142,6 +155,16 @@ void DeviceServer::onFrame(
     {
         // onFrame 负责按 type 分发，注册细节放在 handleRegister 中。
         handleRegister(connection, session, body);
+    }
+    else if (type->second == "heartbeat")
+    {
+        // heartbeat 只更新会话活跃时间，不改变设备注册身份。
+        handleHeartbeat(connection, session, fields, receiveTime);
+    }
+    else if (type->second == "status_report")
+    {
+        // status_report 更新设备最新运行状态，也代表设备仍然活跃。
+        handleStatusReport(connection, session, fields, receiveTime);
     }
     else
     {
@@ -249,6 +272,103 @@ void DeviceServer::handleRegister(
         onlineDevices);
 }
 
+void DeviceServer::handleHeartbeat(
+    const TcpConnectionPtr &connection,
+    const std::shared_ptr<DeviceSession> &session,
+    const DeviceFields &fields,
+    Timestamp receiveTime)
+{
+    if (!session->registered())
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(
+            connection,
+            "unregistered_device",
+            "heartbeat requires successful registration");
+        return;
+    }
+
+    HeartbeatRequest request;
+    std::string error;
+    if (!parseHeartbeatRequest(fields, &request, &error))
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(connection, "invalid_heartbeat", error);
+        return;
+    }
+
+    if (request.deviceId != session->deviceId())
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(
+            connection,
+            "heartbeat_device_mismatch",
+            "heartbeat device_id does not match registered session");
+        return;
+    }
+
+    session->updateLastSeen(receiveTime);
+    codec_.send(
+        connection,
+        buildHeartbeatAck(request.deviceId, Timestamp::now().toString()));
+    LOG_INFO(
+        "device_heartbeat device_id=%s connection=%s last_seen=%s",
+        request.deviceId.c_str(),
+        connection->name().c_str(),
+        session->lastSeen().toString().c_str());
+}
+
+void DeviceServer::handleStatusReport(
+    const TcpConnectionPtr &connection,
+    const std::shared_ptr<DeviceSession> &session,
+    const DeviceFields &fields,
+    Timestamp receiveTime)
+{
+    if (!session->registered())
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(
+            connection,
+            "unregistered_device",
+            "status_report requires successful registration");
+        return;
+    }
+
+    StatusReportRequest request;
+    std::string error;
+    if (!parseStatusReportRequest(fields, &request, &error))
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(connection, "invalid_status_report", error);
+        return;
+    }
+
+    if (request.deviceId != session->deviceId())
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(
+            connection,
+            "status_device_mismatch",
+            "status_report device_id does not match registered session");
+        return;
+    }
+
+    session->updateStatus(request, receiveTime);
+    codec_.send(
+        connection,
+        buildStatusAck(request.deviceId, Timestamp::now().toString()));
+    LOG_INFO(
+        "device_status_report device_id=%s cpu=%.1f memory=%.1f disk=%.1f "
+        "temperature=%.1f uptime_seconds=%llu reported_at=%s",
+        request.deviceId.c_str(),
+        request.cpuUsage,
+        request.memoryUsage,
+        request.diskUsage,
+        request.temperature,
+        static_cast<unsigned long long>(request.uptimeSeconds),
+        receiveTime.toString().c_str());
+}
+
 std::shared_ptr<DeviceSession> DeviceServer::findSession(
     const TcpConnectionPtr &connection) const
 {
@@ -268,4 +388,61 @@ void DeviceServer::sendError(
     const std::string &message)
 {
     codec_.send(connection, buildErrorResponse(code, message));
+}
+
+void DeviceServer::startTimeoutScanner()
+{
+    if (heartbeatTimeoutSeconds_ <= 0)
+    {
+        return;
+    }
+    if (timeoutScannerStarted_)
+    {
+        return;
+    }
+    timeoutScannerStarted_ = true;
+    timeoutScannerTimerId_ = loop_->runEvery(
+        heartbeatScanSeconds_,
+        std::bind(&DeviceServer::checkHeartbeatTimeouts, this));
+    LOG_INFO(
+        "device_timeout_scanner_started timeout_seconds=%d scan_seconds=%d",
+        heartbeatTimeoutSeconds_,
+        heartbeatScanSeconds_);
+}
+
+void DeviceServer::stopTimeoutScanner()
+{
+    if (!timeoutScannerStarted_)
+    {
+        return;
+    }
+    timeoutScannerStarted_ = false;
+    loop_->cancel(timeoutScannerTimerId_);
+}
+
+void DeviceServer::checkHeartbeatTimeouts()
+{
+    const Timestamp now = Timestamp::now();
+    const std::vector<std::shared_ptr<DeviceSession>> expired =
+        registry_.expiredSessions(now, heartbeatTimeoutSeconds_);
+    for (const std::shared_ptr<DeviceSession> &session : expired)
+    {
+        if (!session->expired(Timestamp::now(), heartbeatTimeoutSeconds_))
+        {
+            continue;
+        }
+        const TcpConnectionPtr connection = session->connection();
+        if (!connection)
+        {
+            continue;
+        }
+        LOG_ERROR(
+            "device_timeout device_id=%s connection=%s last_seen=%s "
+            "timeout_seconds=%d",
+            session->deviceId().c_str(),
+            connection->name().c_str(),
+            session->lastSeen().toString().c_str(),
+            heartbeatTimeoutSeconds_);
+        connection->forceClose();
+    }
 }

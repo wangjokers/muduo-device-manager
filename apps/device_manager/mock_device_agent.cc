@@ -28,7 +28,18 @@ void printUsage(const char *program)
         << " --host 127.0.0.1 --port 9000 --device-id device-001"
         << " [--device-type edge-sensor]"
         << " [--software-version 1.0.0]"
-        << " [--hold-seconds 2]\n";
+        << " [--hold-seconds 2]"
+        << " [--heartbeat-count 0]"
+        << " [--heartbeat-interval-ms 1000]"
+        << " [--heartbeat-device-id device-001]"
+        << " [--status-count 0]"
+        << " [--status-interval-ms 1000]"
+        << " [--cpu-usage 12.5]"
+        << " [--memory-usage 45.0]"
+        << " [--disk-usage 60.2]"
+        << " [--temperature 48.6]"
+        << " [--uptime-seconds 3600]"
+        << " [--skip-register]\n";
 }
 
 bool readValue(
@@ -135,8 +146,19 @@ int main(int argc, char *argv[])
     std::string deviceId;
     std::string deviceType = "edge-sensor";
     std::string softwareVersion = "1.0.0";
+    std::string heartbeatDeviceId;
     uint16_t port = 0;
     int holdSeconds = 2;
+    int heartbeatCount = 0;
+    int heartbeatIntervalMs = 1000;
+    int statusCount = 0;
+    int statusIntervalMs = 1000;
+    double cpuUsage = 12.5;
+    double memoryUsage = 45.0;
+    double diskUsage = 60.2;
+    double temperature = 48.6;
+    uint64_t uptimeSeconds = 3600;
+    bool skipRegister = false;
 
     for (int i = 1; i < argc; ++i)
     {
@@ -168,6 +190,65 @@ int main(int argc, char *argv[])
         {
             holdSeconds = static_cast<int>(::strtol(value.c_str(), nullptr, 10));
         }
+        else if (argument == "--heartbeat-count" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            heartbeatCount =
+                static_cast<int>(::strtol(value.c_str(), nullptr, 10));
+        }
+        else if (argument == "--heartbeat-interval-ms" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            heartbeatIntervalMs =
+                static_cast<int>(::strtol(value.c_str(), nullptr, 10));
+        }
+        else if (argument == "--heartbeat-device-id" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            heartbeatDeviceId = value;
+        }
+        else if (argument == "--status-count" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            statusCount =
+                static_cast<int>(::strtol(value.c_str(), nullptr, 10));
+        }
+        else if (argument == "--status-interval-ms" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            statusIntervalMs =
+                static_cast<int>(::strtol(value.c_str(), nullptr, 10));
+        }
+        else if (argument == "--cpu-usage" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            cpuUsage = ::strtod(value.c_str(), nullptr);
+        }
+        else if (argument == "--memory-usage" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            memoryUsage = ::strtod(value.c_str(), nullptr);
+        }
+        else if (argument == "--disk-usage" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            diskUsage = ::strtod(value.c_str(), nullptr);
+        }
+        else if (argument == "--temperature" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            temperature = ::strtod(value.c_str(), nullptr);
+        }
+        else if (argument == "--uptime-seconds" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            uptimeSeconds =
+                static_cast<uint64_t>(::strtoull(value.c_str(), nullptr, 10));
+        }
+        else if (argument == "--skip-register")
+        {
+            skipRegister = true;
+        }
         else
         {
             printUsage(argv[0]);
@@ -175,10 +256,25 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (host.empty() || port == 0 || deviceId.empty() || holdSeconds < 0)
+    if (host.empty() ||
+        port == 0 ||
+        deviceId.empty() ||
+        holdSeconds < 0 ||
+        heartbeatCount < 0 ||
+        heartbeatIntervalMs < 0 ||
+        statusCount < 0 ||
+        statusIntervalMs < 0)
     {
         printUsage(argv[0]);
         return 2;
+    }
+    if (heartbeatDeviceId.empty())
+    {
+        heartbeatDeviceId = deviceId;
+    }
+    if (skipRegister && heartbeatCount == 0 && statusCount == 0)
+    {
+        heartbeatCount = 1;
     }
 
     // 对端关闭后继续 send 可能触发 SIGPIPE，默认行为会终止进程。
@@ -213,49 +309,183 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    RegisterRequest request;
-    request.deviceId = deviceId;
-    request.deviceType = deviceType;
-    request.softwareVersion = softwareVersion;
-
-    // DeviceProtocol 生成业务 Body，sendFrame 再添加长度头。
-    if (!sendFrame(socketFd, buildRegisterRequest(request)))
-    {
-        std::cerr << "send register failed\n";
-        ::close(socketFd);
-        return 1;
-    }
-
-    std::string response;
-    if (!receiveFrame(socketFd, &response))
-    {
-        std::cerr << "receive register_ack failed\n";
-        ::close(socketFd);
-        return 1;
-    }
-
     DeviceFields fields;
     std::string error;
-    if (!parseDeviceBody(response, &fields, &error) ||
-        fields["type"] != "register_ack")
+    std::string response;
+    if (!skipRegister)
     {
-        std::cerr << "invalid response: " << response << "\n";
-        ::close(socketFd);
-        return 1;
-    }
+        RegisterRequest request;
+        request.deviceId = deviceId;
+        request.deviceType = deviceType;
+        request.softwareVersion = softwareVersion;
 
-    std::cout
-        << "register_ack device_id=" << deviceId
-        << " status=" << fields["status"]
-        << " online_devices=" << fields["online_devices"];
-    if (fields.find("reason") != fields.end())
-    {
-        std::cout << " reason=" << fields["reason"];
+        // DeviceProtocol 生成业务 Body，sendFrame 再添加长度头。
+        if (!sendFrame(socketFd, buildRegisterRequest(request)))
+        {
+            std::cerr << "send register failed\n";
+            ::close(socketFd);
+            return 1;
+        }
+
+        if (!receiveFrame(socketFd, &response))
+        {
+            std::cerr << "receive register_ack failed\n";
+            ::close(socketFd);
+            return 1;
+        }
+
+        if (!parseDeviceBody(response, &fields, &error) ||
+            fields["type"] != "register_ack")
+        {
+            std::cerr << "invalid response: " << response << "\n";
+            ::close(socketFd);
+            return 1;
+        }
+
+        std::cout
+            << "register_ack device_id=" << deviceId
+            << " status=" << fields["status"]
+            << " online_devices=" << fields["online_devices"];
+        if (fields.find("reason") != fields.end())
+        {
+            std::cout << " reason=" << fields["reason"];
+        }
+        std::cout << std::endl;
     }
-    std::cout << std::endl;
+    else
+    {
+        fields["status"] = "ok";
+    }
 
     if (fields["status"] == "ok")
     {
+        HeartbeatRequest heartbeat;
+        heartbeat.deviceId = heartbeatDeviceId;
+        for (int index = 0; index < heartbeatCount; ++index)
+        {
+            if (!sendFrame(socketFd, buildHeartbeatRequest(heartbeat)))
+            {
+                std::cerr << "send heartbeat failed\n";
+                ::close(socketFd);
+                return 1;
+            }
+
+            std::string heartbeatResponse;
+            if (!receiveFrame(socketFd, &heartbeatResponse))
+            {
+                std::cerr << "receive heartbeat_ack failed\n";
+                ::close(socketFd);
+                return 1;
+            }
+
+            DeviceFields heartbeatFields;
+            if (!parseDeviceBody(heartbeatResponse, &heartbeatFields, &error))
+            {
+                std::cerr << "invalid heartbeat response: "
+                          << heartbeatResponse << "\n";
+                ::close(socketFd);
+                return 1;
+            }
+            if (heartbeatFields["type"] == "error")
+            {
+                std::cout
+                    << "heartbeat_error device_id=" << heartbeat.deviceId
+                    << " code=" << heartbeatFields["code"]
+                    << " message=" << heartbeatFields["message"]
+                    << std::endl;
+                ::close(socketFd);
+                return 4;
+            }
+            if (heartbeatFields["type"] != "heartbeat_ack" ||
+                heartbeatFields["status"] != "ok")
+            {
+                std::cerr << "invalid heartbeat response: "
+                          << heartbeatResponse << "\n";
+                ::close(socketFd);
+                return 1;
+            }
+
+            std::cout
+                << "heartbeat_ack device_id=" << heartbeat.deviceId
+                << " status=" << heartbeatFields["status"]
+                << " server_time=" << heartbeatFields["server_time"]
+                << std::endl;
+
+            if (index + 1 < heartbeatCount && heartbeatIntervalMs > 0)
+            {
+                std::this_thread::sleep_for(
+                    std::chrono::milliseconds(heartbeatIntervalMs));
+            }
+        }
+
+        for (int index = 0; index < statusCount; ++index)
+        {
+            StatusReportRequest status;
+            status.deviceId = deviceId;
+            status.cpuUsage = cpuUsage;
+            status.memoryUsage = memoryUsage;
+            status.diskUsage = diskUsage;
+            status.temperature = temperature;
+            status.uptimeSeconds =
+                uptimeSeconds +
+                static_cast<uint64_t>(
+                    index * (statusIntervalMs / 1000));
+
+            if (!sendFrame(socketFd, buildStatusReportRequest(status)))
+            {
+                std::cerr << "send status_report failed\n";
+                ::close(socketFd);
+                return 1;
+            }
+
+            std::string statusResponse;
+            if (!receiveFrame(socketFd, &statusResponse))
+            {
+                std::cerr << "receive status_ack failed\n";
+                ::close(socketFd);
+                return 1;
+            }
+
+            DeviceFields statusFields;
+            if (!parseDeviceBody(statusResponse, &statusFields, &error))
+            {
+                std::cerr << "invalid status response: "
+                          << statusResponse << "\n";
+                ::close(socketFd);
+                return 1;
+            }
+            if (statusFields["type"] == "error")
+            {
+                std::cout
+                    << "status_error device_id=" << status.deviceId
+                    << " code=" << statusFields["code"]
+                    << " message=" << statusFields["message"]
+                    << std::endl;
+                ::close(socketFd);
+                return 5;
+            }
+            if (statusFields["type"] != "status_ack" ||
+                statusFields["status"] != "ok")
+            {
+                std::cerr << "invalid status response: "
+                          << statusResponse << "\n";
+                ::close(socketFd);
+                return 1;
+            }
+
+            std::cout
+                << "status_ack device_id=" << status.deviceId
+                << " status=" << statusFields["status"]
+                << " server_time=" << statusFields["server_time"]
+                << std::endl;
+
+            if (index + 1 < statusCount && statusIntervalMs > 0)
+            {
+                std::this_thread::sleep_for(
+                    std::chrono::milliseconds(statusIntervalMs));
+            }
+        }
+
         // 保持连接一段时间，让服务端在线设备表中能同时观察到多个 Agent。
         std::this_thread::sleep_for(std::chrono::seconds(holdSeconds));
     }

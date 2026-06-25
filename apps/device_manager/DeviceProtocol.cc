@@ -1,5 +1,9 @@
 #include "DeviceProtocol.h"
 
+#include <cerrno>
+#include <cmath>
+#include <cstdlib>
+#include <iomanip>
 #include <sstream>
 
 namespace
@@ -17,6 +21,107 @@ std::string fieldValue(const DeviceFields &fields, const std::string &name)
 {
     const DeviceFields::const_iterator it = fields.find(name);
     return it == fields.end() ? std::string() : it->second;
+}
+
+bool parseDoubleField(
+    const DeviceFields &fields,
+    const std::string &name,
+    double *value,
+    std::string *error)
+{
+    const std::string raw = fieldValue(fields, name);
+    if (raw.empty())
+    {
+        if (error != nullptr)
+        {
+            *error = "missing_status_field";
+        }
+        return false;
+    }
+    if (!raw.empty() && raw[0] == '-')
+    {
+        if (error != nullptr)
+        {
+            *error = "invalid_numeric_field:" + name;
+        }
+        return false;
+    }
+
+    char *end = nullptr;
+    errno = 0;
+    const double parsed = ::strtod(raw.c_str(), &end);
+    if (errno != 0 || end == raw.c_str() || *end != '\0' ||
+        !std::isfinite(parsed))
+    {
+        if (error != nullptr)
+        {
+            *error = "invalid_numeric_field:" + name;
+        }
+        return false;
+    }
+
+    *value = parsed;
+    return true;
+}
+
+bool parsePercentageField(
+    const DeviceFields &fields,
+    const std::string &name,
+    double *value,
+    std::string *error)
+{
+    if (!parseDoubleField(fields, name, value, error))
+    {
+        return false;
+    }
+    if (*value < 0.0 || *value > 100.0)
+    {
+        if (error != nullptr)
+        {
+            *error = "numeric_field_out_of_range:" + name;
+        }
+        return false;
+    }
+    return true;
+}
+
+bool parseUint64Field(
+    const DeviceFields &fields,
+    const std::string &name,
+    uint64_t *value,
+    std::string *error)
+{
+    const std::string raw = fieldValue(fields, name);
+    if (raw.empty())
+    {
+        if (error != nullptr)
+        {
+            *error = "missing_status_field";
+        }
+        return false;
+    }
+
+    char *end = nullptr;
+    errno = 0;
+    const unsigned long long parsed = ::strtoull(raw.c_str(), &end, 10);
+    if (errno != 0 || end == raw.c_str() || *end != '\0')
+    {
+        if (error != nullptr)
+        {
+            *error = "invalid_numeric_field:" + name;
+        }
+        return false;
+    }
+
+    *value = static_cast<uint64_t>(parsed);
+    return true;
+}
+
+std::string doubleToString(double value)
+{
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(1) << value;
+    return out.str();
 }
 
 } // namespace
@@ -99,6 +204,51 @@ bool parseRegisterRequest(
     return true;
 }
 
+bool parseHeartbeatRequest(
+    const DeviceFields &fields,
+    HeartbeatRequest *request,
+    std::string *error)
+{
+    request->deviceId = fieldValue(fields, "device_id");
+
+    if (request->deviceId.empty())
+    {
+        if (error != nullptr)
+        {
+            *error = "missing_heartbeat_field";
+        }
+        return false;
+    }
+    return true;
+}
+
+bool parseStatusReportRequest(
+    const DeviceFields &fields,
+    StatusReportRequest *request,
+    std::string *error)
+{
+    request->deviceId = fieldValue(fields, "device_id");
+    if (request->deviceId.empty())
+    {
+        if (error != nullptr)
+        {
+            *error = "missing_status_field";
+        }
+        return false;
+    }
+
+    return parsePercentageField(
+               fields, "cpu_usage", &request->cpuUsage, error) &&
+           parsePercentageField(
+               fields, "memory_usage", &request->memoryUsage, error) &&
+           parsePercentageField(
+               fields, "disk_usage", &request->diskUsage, error) &&
+           parseDoubleField(
+               fields, "temperature", &request->temperature, error) &&
+           parseUint64Field(
+               fields, "uptime_seconds", &request->uptimeSeconds, error);
+}
+
 std::string buildRegisterRequest(const RegisterRequest &request)
 {
     std::ostringstream body;
@@ -106,6 +256,27 @@ std::string buildRegisterRequest(const RegisterRequest &request)
          << "device_id=" << request.deviceId << "\n"
          << "device_type=" << request.deviceType << "\n"
          << "software_version=" << request.softwareVersion;
+    return body.str();
+}
+
+std::string buildHeartbeatRequest(const HeartbeatRequest &request)
+{
+    std::ostringstream body;
+    body << "type=heartbeat\n"
+         << "device_id=" << request.deviceId;
+    return body.str();
+}
+
+std::string buildStatusReportRequest(const StatusReportRequest &request)
+{
+    std::ostringstream body;
+    body << "type=status_report\n"
+         << "device_id=" << request.deviceId << "\n"
+         << "cpu_usage=" << doubleToString(request.cpuUsage) << "\n"
+         << "memory_usage=" << doubleToString(request.memoryUsage) << "\n"
+         << "disk_usage=" << doubleToString(request.diskUsage) << "\n"
+         << "temperature=" << doubleToString(request.temperature) << "\n"
+         << "uptime_seconds=" << request.uptimeSeconds;
     return body.str();
 }
 
@@ -124,6 +295,30 @@ std::string buildRegisterAck(
     {
         body << "\nreason=" << reason;
     }
+    return body.str();
+}
+
+std::string buildHeartbeatAck(
+    const std::string &deviceId,
+    const std::string &serverTime)
+{
+    std::ostringstream body;
+    body << "type=heartbeat_ack\n"
+         << "status=ok\n"
+         << "device_id=" << deviceId << "\n"
+         << "server_time=" << serverTime;
+    return body.str();
+}
+
+std::string buildStatusAck(
+    const std::string &deviceId,
+    const std::string &serverTime)
+{
+    std::ostringstream body;
+    body << "type=status_ack\n"
+         << "status=ok\n"
+         << "device_id=" << deviceId << "\n"
+         << "server_time=" << serverTime;
     return body.str();
 }
 

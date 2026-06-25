@@ -8,6 +8,7 @@
 #include "Logger.h"
 #include "Channel.h"
 #include "Poller.h"
+#include "TimerQueue.h"
 
 // 防止一个线程创建多个EventLoop
 __thread EventLoop *t_loopInThisThread = nullptr;
@@ -47,6 +48,7 @@ EventLoop::EventLoop()
     , callingPendingFunctors_(false)
     , threadId_(CurrentThread::tid())
     , poller_(Poller::newDefaultPoller(this))
+    , timerQueue_(new TimerQueue(this))
     , wakeupFd_(createEventfd())
     , wakeupChannel_(new Channel(this, wakeupFd_))
 {
@@ -152,6 +154,29 @@ void EventLoop::queueInLoop(Functor cb)
     {
         wakeup(); // 唤醒loop所在线程
     }
+}
+
+TimerId EventLoop::runAt(Timestamp time, Functor cb)
+{
+    return timerQueue_->addTimer(cb, time, 0.0);
+}
+
+TimerId EventLoop::runAfter(double delay, Functor cb)
+{
+    return runAt(addTime(Timestamp::now(), delay), cb);
+}
+
+TimerId EventLoop::runEvery(double interval, Functor cb)
+{
+    return timerQueue_->addTimer(
+        cb,
+        addTime(Timestamp::now(), interval),
+        interval);
+}
+
+void EventLoop::cancel(TimerId timerId)
+{
+    timerQueue_->cancel(timerId);
 }
 
 void EventLoop::handleRead()

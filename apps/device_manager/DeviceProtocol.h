@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <stdint.h>
 #include <string>
 
 struct RegisterRequest
@@ -8,6 +9,30 @@ struct RegisterRequest
     std::string deviceId;
     std::string deviceType;
     std::string softwareVersion;
+};
+
+struct HeartbeatRequest
+{
+    std::string deviceId;
+};
+
+struct StatusReportRequest
+{
+    std::string deviceId;
+    double cpuUsage;
+    double memoryUsage;
+    double diskUsage;
+    double temperature;
+    uint64_t uptimeSeconds;
+
+    StatusReportRequest()
+        : cpuUsage(0.0)
+        , memoryUsage(0.0)
+        , diskUsage(0.0)
+        , temperature(0.0)
+        , uptimeSeconds(0)
+    {
+    }
 };
 
 using DeviceFields = std::map<std::string, std::string>;
@@ -22,13 +47,29 @@ bool parseRegisterRequest(
     const DeviceFields &fields,
     RegisterRequest *request,
     std::string *error);
+bool parseHeartbeatRequest(
+    const DeviceFields &fields,
+    HeartbeatRequest *request,
+    std::string *error);
+bool parseStatusReportRequest(
+    const DeviceFields &fields,
+    StatusReportRequest *request,
+    std::string *error);
 
 std::string buildRegisterRequest(const RegisterRequest &request);
+std::string buildHeartbeatRequest(const HeartbeatRequest &request);
+std::string buildStatusReportRequest(const StatusReportRequest &request);
 std::string buildRegisterAck(
     const std::string &status,
     const std::string &deviceId,
     size_t onlineDevices,
     const std::string &reason = std::string());
+std::string buildHeartbeatAck(
+    const std::string &deviceId,
+    const std::string &serverTime);
+std::string buildStatusAck(
+    const std::string &deviceId,
+    const std::string &serverTime);
 std::string buildErrorResponse(
     const std::string &code,
     const std::string &message);

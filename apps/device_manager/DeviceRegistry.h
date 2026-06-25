@@ -2,11 +2,13 @@
 
 #include <memory>
 #include <mutex>
+#include <stdint.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "Callbacks.h"
+#include "Timestamp.h"
 #include "noncopyable.h"
 
 class DeviceSession;
@@ -18,6 +20,24 @@ struct DeviceSummary
     std::string softwareVersion;
     std::string peerAddress;
     std::string connectedAt;
+    std::string lastSeen;
+    bool hasStatus;
+    double cpuUsage;
+    double memoryUsage;
+    double diskUsage;
+    double temperature;
+    uint64_t uptimeSeconds;
+    std::string reportedAt;
+
+    DeviceSummary()
+        : hasStatus(false)
+        , cpuUsage(0.0)
+        , memoryUsage(0.0)
+        , diskUsage(0.0)
+        , temperature(0.0)
+        , uptimeSeconds(0)
+    {
+    }
 };
 
 class DeviceRegistry : noncopyable
@@ -34,6 +54,9 @@ public:
     std::shared_ptr<DeviceSession> find(const std::string &deviceId) const;
     size_t size() const;
     std::vector<DeviceSummary> summaries() const;
+    std::vector<std::shared_ptr<DeviceSession>> expiredSessions(
+        const Timestamp &now,
+        int timeoutSeconds) const;
 
 private:
     // Registry 是业务意义上的在线设备表：

@@ -9,9 +9,11 @@
 #include "noncopyable.h"
 #include "Timestamp.h"
 #include "CurrentThread.h"
+#include "TimerId.h"
 
 class Channel;
 class Poller;
+class TimerQueue;
 
 // 事件循环类 主要包含了两个大模块 Channel Poller(epoll的抽象)
 class EventLoop : noncopyable
@@ -33,6 +35,12 @@ public:
     void runInLoop(Functor cb);
     // 把上层注册的回调函数cb放入队列中 唤醒loop所在的线程执行cb
     void queueInLoop(Functor cb);
+
+    // 定时任务接口：runAt 指定绝对时间，runAfter/runEvery 使用相对秒数。
+    TimerId runAt(Timestamp time, Functor cb);
+    TimerId runAfter(double delay, Functor cb);
+    TimerId runEvery(double interval, Functor cb);
+    void cancel(TimerId timerId);
 
     // 通过eventfd唤醒loop所在的线程
     void wakeup();
@@ -58,6 +66,7 @@ private:
 
     Timestamp pollRetureTime_; // Poller返回发生事件的Channels的时间点
     std::unique_ptr<Poller> poller_;
+    std::unique_ptr<TimerQueue> timerQueue_;
 
     int wakeupFd_; // 作用：当mainLoop获取一个新用户的Channel 需通过轮询算法选择一个subLoop 通过该成员唤醒subLoop处理Channel
     std::unique_ptr<Channel> wakeupChannel_;
