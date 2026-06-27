@@ -27,7 +27,8 @@ bool parseDoubleField(
     const DeviceFields &fields,
     const std::string &name,
     double *value,
-    std::string *error)
+    std::string *error,
+    bool allowNegative = false)
 {
     const std::string raw = fieldValue(fields, name);
     if (raw.empty())
@@ -38,7 +39,7 @@ bool parseDoubleField(
         }
         return false;
     }
-    if (!raw.empty() && raw[0] == '-')
+    if (!allowNegative && !raw.empty() && raw[0] == '-')
     {
         if (error != nullptr)
         {
@@ -244,7 +245,11 @@ bool parseStatusReportRequest(
            parsePercentageField(
                fields, "disk_usage", &request->diskUsage, error) &&
            parseDoubleField(
-               fields, "temperature", &request->temperature, error) &&
+               fields,
+               "temperature",
+               &request->temperature,
+               error,
+               true) &&
            parseUint64Field(
                fields, "uptime_seconds", &request->uptimeSeconds, error);
 }

@@ -1,8 +1,8 @@
-# 边缘设备状态采集与配置一致性平台 - Stage 4
+# 边缘设备状态采集与配置一致性平台 - Stage 5
 
 ## 项目目标
 
-Stage 4 在现有 muduo 风格网络库之上完成设备接入、注册、心跳保活、超时下线和状态上报闭环：
+Stage 5 在现有 muduo 风格网络库之上完成设备接入、注册、心跳保活、超时下线、状态上报和真实 Linux Agent 接入闭环：
 
 - 设备通过 TCP 连接到 `DeviceServer`；
 - 应用层按长度字段恢复消息边界；
@@ -11,11 +11,12 @@ Stage 4 在现有 muduo 风格网络库之上完成设备接入、注册、心�
 - 设备发送 `heartbeat` 刷新 `lastSeen` 并接收 `heartbeat_ack`；
 - 服务端通过 `TimerQueue` 周期扫描超时设备并关闭连接；
 - 设备发送 `status_report` 上报最新运行状态并接收 `status_ack`；
+- `raspi_device_agent` 可在树莓派或普通 Linux 上采集真实系统状态并周期上报；
 - 重复 `device_id` 被拒绝；
 - 连接断开后按连接身份清理在线状态。
 
-当前已实现设备接入、注册、心跳、TimerQueue 超时下线和状态上报，不包含
-配置快照、配置差异检测或真实树莓派 Agent。
+当前已实现设备接入、注册、心跳、TimerQueue 超时下线、状态上报和 Linux 设备侧 Agent，不包含
+配置快照、配置下发、配置差异检测或持久化。
 
 ## 架构与边界
 
@@ -28,6 +29,8 @@ Mock Device Agent
   -> DeviceServer
   -> DeviceSession + DeviceRegistry
 ```
+
+真实树莓派/Linux 设备接入时，把上图左侧的 `Mock Device Agent` 换成 `apps/device_agent/raspi_device_agent`。
 
 网络库负责 epoll Reactor、连接生命周期、IO 线程池和字节缓冲。
 `apps/device_manager` 负责消息分帧、Body 解析、设备会话和在线设备表。
@@ -143,6 +146,8 @@ cmake --build build -j2
 build/apps/device_manager/device_server
 build/apps/device_manager/mock_device_agent
 build/apps/device_manager/device_message_codec_test
+build/apps/device_agent/raspi_device_agent
+build/apps/device_agent/system_status_test
 ```
 
 ## 运行
@@ -171,6 +176,21 @@ build/apps/device_manager/device_message_codec_test
     --status-interval-ms 1000 \
     --hold-seconds 5
 ```
+
+启动真实 Linux/树莓派 Agent：
+
+```bash
+./build/apps/device_agent/raspi_device_agent \
+  --host 127.0.0.1 \
+  --port 9000 \
+  --device-id raspi-local-001 \
+  --heartbeat-interval-ms 5000 \
+  --status-interval-ms 5000 \
+  --reconnect-interval-ms 3000
+```
+
+如果服务端和树莓派不在同一台机器，服务端建议监听 `0.0.0.0` 或局域网 IP，Agent 的
+`--host` 填服务端所在机器的局域网地址。
 
 同时启动 5 个不同设备：
 
@@ -379,7 +399,7 @@ final_online_devices=0
 `ctest --output-on-failure` 结果为 2/2 测试通过。这里的 10 次成功注册和
 12 个有效帧是整个集成脚本多个场景的累计值，不是并发连接规模或性能数据。
 
-当前 CTest 覆盖 Codec、TimerQueue、设备超时、状态上报和原有集成路径。重新构建并通过后，
+当前 CTest 覆盖 Codec、TimerQueue、设备超时、状态上报、系统状态解析和原有集成路径。重新构建并通过后，
 测试列表会包含：
 
 ```text
@@ -388,6 +408,7 @@ timer_queue_test
 device_server_timeout_test
 device_status_report_test
 device_manager_integration_test
+system_status_test
 ```
 
 ## 已完成
@@ -400,15 +421,16 @@ device_manager_integration_test
 - 心跳请求、心跳响应和 `lastSeen` 更新；
 - `TimerQueue` 心跳超时扫描和过期连接关闭；
 - 状态上报请求、状态响应和最新状态保存；
+- 真实 Linux/树莓派 Agent 系统状态采集和周期上报；
 - 重复设备 ID 拒绝；
 - 按连接匹配的断开清理；
 - Linux socket Mock Device Agent；
-- Codec、TimerQueue、超时下线、状态上报和端到端集成测试。
+- Codec、TimerQueue、超时下线、状态上报、系统状态解析和端到端集成测试。
 
 ## 尚未完成
 
 - JSON Body；
-- 真实树莓派/Linux Agent 状态采集；
+- 配置下发和 Agent 侧配置应用；
 - 配置快照与版本管理；
 - 配置差异检测和告警；
 - 持久化、HTTP API 和前端页面；
@@ -416,6 +438,5 @@ device_manager_integration_test
 
 ## 后续规划
 
-后续可实现树莓派/Linux Agent，从 `/proc`、`/sys` 和 `statvfs()` 采集真实状态并通过
-`status_report` 上报；随后增加期望配置、设备实配快照和字段级差异检测。每一步继续保持
+后续可实现 `config_update` 配置下发；随后增加期望配置、设备实配快照和字段级差异检测。每一步继续保持
 业务协议与网络库核心解耦，并为新增状态迁移补充可重复测试。

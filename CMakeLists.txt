@@ -21,3 +21,4 @@ set(LIBS
 add_subdirectory(src)
 add_subdirectory(example)
 add_subdirectory(apps/device_manager)
+add_subdirectory(apps/device_agent)

@@ -11,7 +11,7 @@
 ├── CMakeLists.txt
 ├── README.md
 ├── apps/
-│   └── device_manager/
+│   ├── device_manager/
 │       ├── CMakeLists.txt
 │       ├── DeviceMessageCodec.h/.cc
 │       ├── DeviceProtocol.h/.cc
@@ -24,6 +24,12 @@
 │       └── tests/
 │           ├── DeviceMessageCodecTest.cc
 │           └── integration_test.py
+│   └── device_agent/
+│       ├── CMakeLists.txt
+│       ├── SystemStatus.h/.cc
+│       ├── raspi_device_agent.cc
+│       └── tests/
+│           └── SystemStatusTest.cc
 ├── docs/
 │   ├── network_arch.md
 │   ├── resume_evidence.md
@@ -80,14 +86,15 @@
 
 - `include/` 和 `src/` 是教学版 muduo 风格 TCP 网络库。
 - `example/` 是网络库示例：echo、最小 HTTP health、长度字段 echo。
-- `apps/device_manager/` 是设备管理应用层，复用网络库实现设备注册、心跳和在线表。
+- `apps/device_manager/` 是设备管理服务端应用层，复用网络库实现设备注册、心跳、状态上报和在线表。
+- `apps/device_agent/` 是设备侧 Linux Agent，可在树莓派或普通 Linux 上采集真实系统状态并上报。
 - `docs/network_arch.md` 偏网络库架构说明；本文件偏全项目索引和阅读路线。
 - `docs/resume_evidence.md` 记录 Stage 1 简历证据和口径限制。
 - `build/` 和 `lib/` 是构建产物目录，不作为阅读入口。
 
 ## 2. 构建目标
 
-顶层 `CMakeLists.txt` 启用 C++11、CTest，并添加三个子目录：
+顶层 `CMakeLists.txt` 启用 C++11、CTest，并添加四个子目录：
 
 | 子目录 | 目标 | 说明 |
 |---|---|---|
@@ -100,6 +107,9 @@
 | `apps/device_manager/` | `mock_device_agent` | Linux socket 模拟设备 Agent |
 | `apps/device_manager/` | `device_message_codec_test` | Codec 单元测试 |
 | `apps/device_manager/tests` | `device_manager_integration_test` | 端到端集成测试，由 CTest 调用 Python |
+| `apps/device_agent/` | `device_agent_core` | 设备侧系统状态采集静态库 |
+| `apps/device_agent/` | `raspi_device_agent` | 树莓派/Linux 真实设备 Agent |
+| `apps/device_agent/tests` | `system_status_test` | `/proc`、`/sys` 状态解析轻量测试 |
 
 常用命令：
 
@@ -145,15 +155,26 @@ ctest --output-on-failure
 | `DeviceRegistry` | `apps/device_manager/DeviceRegistry.h/.cc` | 线程安全在线设备表：`device_id -> DeviceSession` |
 | `DeviceServer` | `apps/device_manager/DeviceServer.h/.cc` | 业务服务端；串联 `TcpServer`、Codec、Session、Registry、心跳、状态上报和超时扫描 |
 | `device_server_main` | `apps/device_manager/device_server_main.cc` | 解析启动参数，忽略 `SIGPIPE`，创建 `EventLoop` 和 `DeviceServer` |
-| `mock_device_agent` | `apps/device_manager/mock_device_agent.cc` | 原生 socket 客户端；发送注册、心跳和状态上报帧，验证服务端行为 |
+| `mock_device_agent` | `apps/device_manager/mock_device_agent.cc` | 原生 socket 客户端；发送固定注册、心跳和状态上报帧，验证服务端行为 |
 | `DeviceMessageCodecTest` | `apps/device_manager/tests/DeviceMessageCodecTest.cc` | 单测 Codec 的完整帧、半包、粘包、非法长度和编码边界 |
 | `integration_test.py` | `apps/device_manager/tests/integration_test.py` | 当前覆盖注册、并发接入、重复 ID、半包/粘包、非法长度和异常后恢复 |
+
+### 3.3 设备侧 Agent
+
+| 模块 | 文件 | 职责 |
+|---|---|---|
+| `SystemStatus` | `apps/device_agent/SystemStatus.h/.cc` | 从 Linux 系统接口采集 CPU、内存、磁盘、温度和 uptime |
+| `raspi_device_agent` | `apps/device_agent/raspi_device_agent.cc` | 连接 `DeviceServer`，注册后周期发送心跳和真实 `status_report` |
+| `SystemStatusTest` | `apps/device_agent/tests/SystemStatusTest.cc` | 测试 CPU、内存、温度、uptime 等解析函数 |
+
+设备侧 Agent 不依赖 muduo 网络库，直接使用 Linux socket。这样它可以独立放到树莓派上编译运行，
+通过同一套 `4 字节网络序长度 + key=value Body` 协议接入服务端。
 
 当前应用层能力边界：
 
 - 已有：设备注册、重复 `device_id` 拒绝、在线表、断开清理、心跳 ACK、`lastSeen`、状态上报、基于 `EventLoop::runEvery()` 的超时扫描。
 - 当前 Body 不是 JSON，而是 `key=value` 行格式。
-- 当前没有 `TcpClient`、真实树莓派 Agent、持久化、HTTP API、配置快照或配置差异检测。
+- 当前没有 `TcpClient`、持久化、HTTP API、配置快照、配置下发或配置差异检测。
 - `apps/device_manager/README.md` 中写有心跳和状态上报手动验证用例；CTest 覆盖状态上报主路径和错误路径。
 
 ## 4. 主程序启动流程
@@ -218,10 +239,30 @@ apps/device_manager/device_server_main.cc main(argc, argv)
        -> setMessageCallback(DeviceMessageCodec::onMessage)
        -> setThreadNum(ioThreads)
   -> server.start()
-       -> startTimeoutScanner()   # heartbeatTimeoutSeconds > 0 时启动独立扫描线程
+       -> startTimeoutScanner()   # heartbeatTimeoutSeconds > 0 时注册 EventLoop::runEvery()
        -> TcpServer::start()
   -> loop.loop()
 ```
+
+### 4.5 Raspberry Pi / Linux Agent
+
+```text
+apps/device_agent/raspi_device_agent.cc main(argc, argv)
+  -> 解析 --host / --port / --device-id 等参数
+  -> signal(SIGPIPE, SIG_IGN)
+  -> connect(DeviceServer)
+  -> send register
+  -> register_ack status=ok 后进入循环
+       -> 到 heartbeat 时间：发送 heartbeat，等待 heartbeat_ack
+       -> 到 status 时间：采集 SystemStatus，发送 status_report，等待 status_ack
+  -> 连接断开或请求失败
+       -> close socket
+       -> 等待 --reconnect-interval-ms
+       -> 重新连接并重新注册
+```
+
+树莓派端真正运行的是 `raspi_device_agent`。服务端可以运行在本机、云主机或同一局域网中的网关机器上；
+两者通过 TCP 连接和当前设备协议交互。
 
 ## 5. muduo 网络事件循环相关流程
 
@@ -532,6 +573,25 @@ TimerQueue::handleRead()
 
 注意：当前超时扫描已经接入 `EventLoop::runEvery()`，触发源来自 `timerfd`，不是应用层独立线程。
 
+### 6.8 Linux 设备 Agent 上报流程
+
+```text
+raspi_device_agent
+  -> connect(host, port)
+  -> register device_id/device_type/software_version
+  -> heartbeat 周期保活
+  -> SystemStatus 读取真实 Linux 状态
+       CPU: /proc/stat 两次采样差值
+       Memory: /proc/meminfo 的 MemTotal/MemAvailable
+       Disk: statvfs("/")
+       Temperature: /sys/class/thermal/thermal_zone0/temp，不存在则 -1
+       Uptime: /proc/uptime
+  -> status_report
+  -> 连接断开后按 reconnect interval 重连
+```
+
+这一步让项目从“服务端协议闭环 + mock 设备”推进到“真实 Linux/树莓派设备接入”。
+
 ## 7. 重要类和函数索引
 
 ### 7.1 网络库
@@ -576,6 +636,9 @@ TimerQueue::handleRead()
 | `DeviceServer::handleStatusReport` | `apps/device_manager/DeviceServer.cc` | 状态上报合法性和最新状态更新 |
 | `DeviceServer::checkHeartbeatTimeouts` | `apps/device_manager/DeviceServer.cc` | 定时扫描超时设备并关闭连接 |
 | `mock_device_agent` 的 `sendAll` / `receiveAll` | `apps/device_manager/mock_device_agent.cc` | TCP 短写、短读处理 |
+| `SystemStatus::collectSystemStatus` | `apps/device_agent/SystemStatus.cc` | Linux 系统状态采集入口 |
+| `parseCpuSampleLine` / `calculateCpuUsage` | `apps/device_agent/SystemStatus.cc` | `/proc/stat` 两次采样计算 CPU 使用率 |
+| `raspi_device_agent` 的 `connectToServer` / `runSession` | `apps/device_agent/raspi_device_agent.cc` | 设备侧连接、注册、周期心跳、状态上报和重连 |
 
 ## 8. 后续阅读路线
 
@@ -590,7 +653,8 @@ TimerQueue::handleRead()
 7. 读 `DeviceProtocol.*`，确认当前 Body 是 `key=value`，不是 JSON。
 8. 读 `DeviceSession.*` 和 `DeviceRegistry.*`，理解 TCP 连接、注册会话、在线设备三者不是一回事。
 9. 读 `DeviceServer.*`，串起连接回调、消息回调、注册、心跳、超时下线和断开清理。
-10. 跑 `device_message_codec_test` 和 `integration_test.py`，再手动跑 `apps/device_manager/README.md` 中的心跳用例。
+10. 读 `apps/device_agent/SystemStatus.*` 和 `raspi_device_agent.cc`，理解树莓派/Linux 设备侧如何采集并上报。
+11. 跑 `device_message_codec_test`、`system_status_test` 和 `integration_test.py`，再手动跑 `apps/device_agent/README.md` 中的 Agent 用例。
 
 ## 9. 后续演进候选
 
@@ -598,7 +662,7 @@ TimerQueue::handleRead()
 
 - 给 `TimerQueue` 补更完整的取消边界测试，例如跨线程取消和回调中新增定时器。
 - 引入 JSON 库后，将 `DeviceProtocol` 的 Body 解析替换为 JSON，但保留 `DeviceMessageCodec` 分帧层。
-- 实现树莓派/Linux Agent，采集真实 CPU、内存、磁盘、温度和 uptime 并上报。
+- 增加服务端到设备端的 `config_update` 配置下发，并让 Agent 返回 `config_ack`。
 - 增加配置快照、期望配置、实配配置和字段级差异检测。
 - 继续扩展心跳和超时路径的自动化集成测试，使 README 中更多手动用例变成 CTest 覆盖。
 - 梳理网络库教学版遗留点，例如 `hasChannel` 声明未实现、`DefaultPoller` 的 poll 分支、日志线程安全等。

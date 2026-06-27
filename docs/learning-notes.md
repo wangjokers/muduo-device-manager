@@ -382,6 +382,25 @@ status_report frame
 - `status_report` 携带 CPU、内存、磁盘、温度和 uptime，也会刷新 `lastSeen`。
 - TimerQueue 超时扫描仍然只看 `lastSeen`，不关心上一次活跃来自心跳还是状态上报。
 
+### 4.7 Linux/树莓派设备 Agent
+
+Stage 5 新增 `apps/device_agent/raspi_device_agent`，它和 `mock_device_agent` 的区别：
+
+- `mock_device_agent` 发送命令行指定的固定数值，主要用于服务端协议测试。
+- `raspi_device_agent` 读取真实 Linux 系统状态，可以部署到树莓派或普通 Linux 设备上。
+
+采集点：
+
+- CPU 使用率不能只读一次 `/proc/stat`，必须读取两次采样并计算总时间差和空闲时间差。
+- 内存使用率使用 `/proc/meminfo` 中的 `MemTotal` 和 `MemAvailable`。
+- 磁盘使用率使用 `statvfs("/")`，这是 POSIX/Linux 常用文件系统容量接口。
+- 温度优先读取 `/sys/class/thermal/thermal_zone0/temp`，普通虚拟机或 WSL 可能没有这个文件，所以用 `-1` 表示不可用。
+- uptime 使用 `/proc/uptime` 的第一个字段。
+
+设备端 Agent 当前直接使用 Linux socket，而不是复用服务端 muduo 网络库。原因是设备侧需求更简单：
+它只需要主动连接、发送少量周期消息、断线重连；直接 socket 更容易在树莓派上独立编译和说明。
+服务端仍然保留 muduo 风格网络库，用来体现 Reactor、epoll、Buffer、TimerQueue 和多连接管理能力。
+
 ## 5. 代码修改知识点总结
 
 ### 2026-06-18：新增学习文档
@@ -412,6 +431,9 @@ status_report frame
 - `DeviceSession::updateStatus()`：保存每台设备的最新状态，并同步刷新 `lastSeen`。
 - `DeviceServer::handleStatusReport()`：校验注册态、设备 ID 和数值字段，成功后返回 `status_ack`。
 - `Timestamp::toString()` 使用 `localtime_r()`，减少多线程格式化时间风险。
+- `apps/device_agent/SystemStatus.*`：采集真实 Linux CPU、内存、磁盘、温度和 uptime。
+- `apps/device_agent/raspi_device_agent.cc`：设备侧连接、注册、周期心跳、状态上报和断线重连。
+- `DeviceProtocol::parseStatusReportRequest()`：允许 `temperature=-1`，表示设备侧没有可读温度传感器。
 
 ## 6. 易错点和调试经验
 
@@ -447,9 +469,17 @@ status_report frame
 - `DeviceRegistry::summaries()` 在持有 Registry 锁时会调用 `DeviceSession` 方法并获取 Session 锁；后续新增代码要避免反向锁顺序造成死锁。
 - 超时扫描拿到的是 `shared_ptr<DeviceSession>` 副本，关闭前又二次检查 `expired()`，可以降低刚收到心跳却被误关的概率。
 
-### 6.5 测试和文档口径
+### 6.5 Linux Agent 易错点
 
-- `apps/device_manager/README.md` 已写心跳和状态上报相关说明。
+- 树莓派上的 Agent 连接电脑服务端时，`--host` 不能写 `127.0.0.1`，要写服务端电脑的局域网 IP。
+- 服务端如果只监听 `127.0.0.1`，树莓派连不上；跨机器验证时服务端应监听 `0.0.0.0` 或具体局域网 IP。
+- `/sys/class/thermal/thermal_zone0/temp` 不存在不是错误，普通 Linux 环境可用 `temperature=-1` 表示无温度数据。
+- 设备端对端关闭后继续写可能收到 `SIGPIPE`，所以 Agent 和服务端一样忽略 `SIGPIPE`。
+- 当前 Agent 是前台进程，适合学习和手动观察；真正部署时还需要 systemd、日志轮转、鉴权/TLS 和配置持久化。
+
+### 6.6 测试和文档口径
+
+- `apps/device_manager/README.md` 已写心跳、状态上报和真实 Linux Agent 接入相关说明。
 - 当前 `apps/device_manager/tests/integration_test.py` 实际主要覆盖 Stage 1 注册和分帧场景，尚未自动覆盖 README 中列出的心跳与超时用例。
 - `docs/resume_evidence.md` 是 Stage 1 简历证据，其中“未实现心跳”的口径和当前源码能力已有差异；阅读时要结合当前代码和 `apps/device_manager/README.md`。
 - `Timestamp::secondsSinceEpoch()` 名称和实际语义一致，但底层字段仍叫 `microSecondsSinceEpoch_`，不要被字段名误导。
