@@ -1,4 +1,5 @@
 set(DEVICE_AGENT_SOURCES
+    NetworkStatus.cc
     SystemStatus.cc
 )
 
@@ -29,3 +30,12 @@ target_link_libraries(system_status_test device_agent_core ${LIBS})
 target_compile_options(system_status_test PRIVATE -Wall -Wextra)
 
 add_test(NAME system_status_test COMMAND system_status_test)
+
+add_executable(
+    network_status_test
+    tests/NetworkStatusTest.cc
+)
+target_link_libraries(network_status_test device_agent_core ${LIBS})
+target_compile_options(network_status_test PRIVATE -Wall -Wextra)
+
+add_test(NAME network_status_test COMMAND network_status_test)
