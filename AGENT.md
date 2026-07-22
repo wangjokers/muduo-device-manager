@@ -14,6 +14,40 @@
 
 ## MVP 变更记录
 
+### 2026-07-21 跨线程 send 生命周期修复
+
+目标：复现并修复非连接线程调用 `TcpConnection::send()` 时，延迟任务仅保存
+`buf.c_str()` 和裸 `this` 导致的字符串悬空与连接对象 use-after-free。
+
+已修改：
+
+- `TcpConnection::send()` 的跨线程分支按值保存 `std::string`，并通过
+  `shared_from_this()` 保持连接存活；`sendInLoop()` 改为接收
+  `const std::string &`，断开状态直接放弃发送。
+- 新增 `cross_thread_send_test`：使用 `socketpair`、独立 I/O EventLoop 和同步屏障，
+  分别验证临时字符串生命周期及调用者释放最后一个连接引用的场景。
+- 新增 VSCode `Day5: cross-thread TcpConnection::send` 调试入口。
+- 新增 `docs/bugfix-cross-thread-send.md`，记录复现、修复、ASan 验证与面试要点。
+
+验证记录：修复前 ASan 稳定报告 `heap-use-after-free`；修复后 ASan 单次及连续
+20 次通过，普通 Debug fresh build 的 8 项 CTest 全部通过。当前环境未安装 Valgrind。
+
+### 2026-07-20 VSCode Day 3 连接生命周期调试配置
+
+目标：用 VSCode 图形断点观察 `Acceptor -> TcpServer -> TcpConnection` 的连接建立、I/O loop 分配和关闭清理链路，减少手工输入 GDB 命令的负担。
+
+已修改：
+
+- `.vscode/launch.json`
+  - 新增 `Day3: device_server connection lifecycle`。
+  - 服务端监听 `0.0.0.0:19220`，使用 2 个 I/O 线程，便于观察轮询分配。
+  - 继续复用本地 GDB 15 包装脚本和 `/tmp/muduo-device-manager-debug` Debug 构建。
+- `.vscode/tasks.json`
+  - 新增 `Day3: Run Mock Agent (normal close)`。
+  - Mock Agent 完成注册、一次心跳、一次状态上报，并保持 10 秒后正常关闭连接。
+
+使用顺序：先选择 Day 3 服务端配置并按 F5；服务端继续运行后，再从 `Terminal -> Run Task` 启动 Day 3 Mock Agent。没有修改业务代码或网络协议。
+
 ### 2026-07-08 Agent 网络状态摘要采集
 
 目标：把 Agent 从只上报系统健康状态推进到能采集最小网络设备实配摘要，为后续 `config_snapshot` 链路做准备。

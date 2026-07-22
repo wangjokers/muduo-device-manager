@@ -90,6 +90,72 @@
           "ignoreFailures": true
         }
       ]
+    },
+    {
+      "name": "Day3: device_server connection lifecycle",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/device_server",
+      "args": [
+        "--host", "0.0.0.0",
+        "--port", "19220",
+        "--threads", "2",
+        "--heartbeat-timeout-seconds", "0",
+        "--heartbeat-scan-seconds", "1"
+      ],
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "${workspaceFolder}/lib"
+        }
+      ],
+      "MIMode": "gdb",
+      "miDebuggerPath": "${workspaceFolder}/.vscode/gdb-local.sh",
+      "preLaunchTask": "Build Debug",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "presentation": {
+        "group": "day3",
+        "order": 1
+      },
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    },
+    {
+      "name": "Day5: cross-thread TcpConnection::send",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/cross_thread_send_test",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "${workspaceFolder}/lib"
+        }
+      ],
+      "MIMode": "gdb",
+      "miDebuggerPath": "${workspaceFolder}/.vscode/gdb-local.sh",
+      "preLaunchTask": "Build Debug",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "presentation": {
+        "group": "day5",
+        "order": 1
+      },
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
     }
   ]
 }

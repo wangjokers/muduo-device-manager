@@ -34,6 +34,9 @@ Mock Device Agent
 
 网络库负责 epoll Reactor、连接生命周期、IO 线程池和字节缓冲。
 `apps/device_manager` 负责消息分帧、Body 解析、设备会话和在线设备表。
+`tcp_lab/` 是独立学习实验目录，用来手动观察 socket、epoll、LT/ET、半包粘包和 4 字节长度字段。
+主工程不依赖 `tcp_lab/`，后续业务开发应继续基于现有的 `TcpServer`、`TcpConnection`、`Buffer` 和
+`DeviceMessageCodec`，不要把 `tcp_lab/` 里的 `accept`、`epoll_wait`、`recv/send` 示例复制成第二套网络框架。
 网络核心原本只有优雅关闭写端的 `shutdown()`。为确保非法长度和心跳超时连接不等待对端退出，
 项目为 `TcpConnection` 增加线程安全的 `forceClose()`，将实际关闭投递到连接所属
 EventLoop；心跳、`lastSeen` 和超时扫描逻辑均位于应用层。
@@ -220,6 +223,16 @@ ctest --output-on-failure
 ./build/apps/device_manager/device_message_codec_test
 ```
 
+单独运行跨线程发送生命周期测试：
+
+```bash
+./build/apps/device_manager/cross_thread_send_test
+```
+
+该测试从非连接线程调用 `TcpConnection::send()`，覆盖异步任务对消息字符串和
+`TcpConnection` 对象的生命周期持有。问题复现、ASan 命令和修复说明见
+`docs/bugfix-cross-thread-send.md`。
+
 单独运行集成测试：
 
 ```bash
@@ -399,16 +412,18 @@ final_online_devices=0
 `ctest --output-on-failure` 结果为 2/2 测试通过。这里的 10 次成功注册和
 12 个有效帧是整个集成脚本多个场景的累计值，不是并发连接规模或性能数据。
 
-当前 CTest 覆盖 Codec、TimerQueue、设备超时、状态上报、系统状态解析和原有集成路径。重新构建并通过后，
+当前 CTest 覆盖 Codec、TimerQueue、跨线程发送、设备超时、状态上报、系统/网络状态解析和原有集成路径。重新构建并通过后，
 测试列表会包含：
 
 ```text
 device_message_codec_test
 timer_queue_test
+cross_thread_send_test
 device_server_timeout_test
 device_status_report_test
 device_manager_integration_test
 system_status_test
+network_status_test
 ```
 
 ## 已完成

@@ -38,8 +38,8 @@ public:
 
     // 发送数据
     void send(const std::string &buf);
-    void sendFile(int fileDescriptor, off_t offset, size_t count); 
-    
+    void sendFile(int fileDescriptor, off_t offset, size_t count);
+
     // 关闭半连接
     void shutdown();
     // 立即关闭异常连接。调用者可能在其他线程，所以真正的关闭动作
@@ -77,7 +77,9 @@ private:
     void handleClose();
     void handleError();
 
-    void sendInLoop(const void *data, size_t len);
+    // message 由投递到 EventLoop 的任务按值持有，保证异步执行时
+    // 底层字符存储仍然有效。
+    void sendInLoop(const std::string &message);
     void shutdownInLoop();
     void forceCloseInLoop();
     void sendFileInLoop(int fileDescriptor, off_t offset, size_t count);

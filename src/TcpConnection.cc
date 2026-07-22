@@ -64,12 +64,17 @@ void TcpConnection::send(const std::string &buf)
     {
         if (loop_->isInLoopThread()) // 这种是对于单个reactor的情况 用户调用conn->send时 loop_即为当前线程
         {
-            sendInLoop(buf.c_str(), buf.size());
+            sendInLoop(buf);
         }
         else
         {
+            // std::bind 按值保存 buf，shared_from_this() 则让 TcpConnection
+            // 在 I/O loop 真正执行发送任务之前保持存活。自己添加
             loop_->runInLoop(
-                std::bind(&TcpConnection::sendInLoop, this, buf.c_str(), buf.size()));
+                std::bind(
+                    &TcpConnection::sendInLoop,
+                    shared_from_this(),
+                    buf));
         }
     }
 }
@@ -77,24 +82,25 @@ void TcpConnection::send(const std::string &buf)
 /**
  * 发送数据 应用写的快 而内核发送数据慢 需要把待发送数据写入缓冲区，而且设置了水位回调
  **/
-void TcpConnection::sendInLoop(const void *data, size_t len)
+void TcpConnection::sendInLoop(const std::string &message)
 {
     ssize_t nwrote = 0;
-    size_t remaining = len;
+    size_t remaining = message.size();
     bool faultError = false;
 
     if (state_ == kDisconnected) // 之前调用过该connection的shutdown 不能再进行发送了
     {
         LOG_ERROR("disconnected, give up writing");
+        return;
     }
 
     // 表示channel_第一次开始写数据或者缓冲区没有待发送数据
     if (!channel_->isWriting() && outputBuffer_.readableBytes() == 0)
     {
-        nwrote = ::write(channel_->fd(), data, len);
+        nwrote = ::write(channel_->fd(), message.data(), message.size());
         if (nwrote >= 0)
         {
-            remaining = len - nwrote;
+            remaining = message.size() - static_cast<size_t>(nwrote);
             if (remaining == 0 && writeCompleteCallback_)
             {
                 // 既然在这里数据全部发送完成，就不用再给channel设置epollout事件了
@@ -131,7 +137,9 @@ void TcpConnection::sendInLoop(const void *data, size_t len)
             loop_->queueInLoop(
                 std::bind(highWaterMarkCallback_, shared_from_this(), oldLen + remaining));
         }
-        outputBuffer_.append((char *)data + nwrote, remaining);
+        outputBuffer_.append(
+            message.data() + static_cast<size_t>(nwrote),
+            remaining);
         if (!channel_->isWriting())
         {
             channel_->enableWriting(); // 这里一定要注册channel的写事件 否则poller不会给channel通知epollout

@@ -35,6 +35,13 @@ target_compile_options(timer_queue_test PRIVATE -Wall -Wextra)
 
 add_test(NAME timer_queue_test COMMAND timer_queue_test)
 
+add_executable(cross_thread_send_test tests/CrossThreadSendTest.cc)
+target_link_libraries(cross_thread_send_test muduo_core ${LIBS})
+target_compile_options(cross_thread_send_test PRIVATE -Wall -Wextra)
+
+add_test(NAME cross_thread_send_test COMMAND cross_thread_send_test)
+set_tests_properties(cross_thread_send_test PROPERTIES TIMEOUT 10)
+
 add_executable(device_server_timeout_test tests/DeviceServerTimeoutTest.cc)
 target_link_libraries(device_server_timeout_test device_manager_core muduo_core ${LIBS})
 target_compile_options(device_server_timeout_test PRIVATE -Wall -Wextra)
