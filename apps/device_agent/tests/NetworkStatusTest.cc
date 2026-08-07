@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "ConfigSnapshotAdapter.h"
 #include "NetworkStatus.h"
 
 namespace
@@ -65,6 +66,142 @@ void testSnapshotTimeFormatting()
     expect(formatted.size() == 19, "snapshot time has stable width");
 }
 
+void testArpNeighborParsing()
+{
+    const std::string content =
+        "IP address       HW type     Flags       HW address            Mask     Device\n"
+        "192.168.1.1      0x1         0x2         02:00:00:00:00:01     *        eth0\n"
+        "192.168.1.30     0x1         0x0         00:00:00:00:00:00     *        wlan0\n";
+
+    const std::vector<NetworkNeighborStatus> neighbors =
+        parseArpNeighbors(content, 8);
+    expect(neighbors.size() == 2, "ARP parser reads two neighbors");
+    expect(
+        neighbors[0].ipAddress == "192.168.1.1" &&
+            neighbors[0].macAddress == "02:00:00:00:00:01" &&
+            neighbors[0].interfaceName == "eth0" &&
+            neighbors[0].state == "complete",
+        "complete ARP neighbor parses");
+    expect(
+        neighbors[1].state == "incomplete",
+        "incomplete ARP neighbor parses");
+
+    const std::vector<NetworkNeighborStatus> limited =
+        parseArpNeighbors(content, 1);
+    expect(limited.size() == 1, "ARP parser enforces caller limit");
+}
+
+NetworkStatus makeNetworkStatus()
+{
+    NetworkStatus status;
+    status.hostname = "raspberrypi";
+    status.defaultRouteDev = "eth0";
+    status.defaultRouteVia = "192.168.1.1";
+    status.dnsServers.push_back("192.168.1.1");
+    status.dnsServers.push_back("1.1.1.1");
+    status.collectedAtEpochSeconds = 1785686400;
+    status.snapshotTime = "2026-08-02 12:00:00";
+
+    NetworkInterfaceStatus interface;
+    interface.name = "eth0";
+    interface.up = true;
+    interface.ipv4 = "192.168.1.20";
+    status.interfaces.push_back(interface);
+
+    NetworkNeighborStatus neighbor;
+    neighbor.ipAddress = "192.168.1.1";
+    neighbor.macAddress = "02:00:00:00:00:01";
+    neighbor.interfaceName = "eth0";
+    neighbor.state = "complete";
+    status.neighbors.push_back(neighbor);
+    return status;
+}
+
+void testConfigSnapshotConversion()
+{
+    const NetworkStatus status = makeNetworkStatus();
+    ConfigSnapshotRequest snapshot;
+    std::string error;
+    expect(
+        convertNetworkStatusToConfigSnapshot(
+            "raspi-001",
+            status,
+            &snapshot,
+            &error),
+        "network status converts to config snapshot");
+    expect(snapshot.deviceId == "raspi-001", "device id maps");
+    expect(snapshot.hostname == "raspberrypi", "hostname maps");
+    expect(
+        snapshot.collectedAtEpochSeconds == 1785686400,
+        "epoch timestamp maps");
+    expect(
+        snapshot.defaultRouteDev == "eth0" &&
+            snapshot.defaultRouteVia == "192.168.1.1",
+        "default route maps");
+    expect(
+        snapshot.dnsServers.size() == 2 &&
+            snapshot.dnsServers[1] == "1.1.1.1",
+        "DNS list maps");
+    expect(
+        snapshot.interfaces.size() == 1 &&
+            snapshot.interfaces[0].name == "eth0" &&
+            snapshot.interfaces[0].up &&
+            snapshot.interfaces[0].ipv4 == "192.168.1.20",
+        "interface list maps");
+    expect(
+        snapshot.neighbors.size() == 1 &&
+            snapshot.neighbors[0].macAddress == "02:00:00:00:00:01" &&
+            snapshot.neighbors[0].state == "complete",
+        "neighbor list maps");
+}
+
+void testConfigSnapshotConversionRejectsInvalidInput()
+{
+    ConfigSnapshotRequest snapshot;
+    std::string error;
+
+    NetworkStatus missingTimestamp = makeNetworkStatus();
+    missingTimestamp.collectedAtEpochSeconds = 0;
+    expect(
+        !convertNetworkStatusToConfigSnapshot(
+            "raspi-001",
+            missingTimestamp,
+            &snapshot,
+            &error) &&
+            error == "network_status_timestamp_is_invalid",
+        "conversion rejects missing epoch timestamp");
+
+    NetworkStatus incompleteRoute = makeNetworkStatus();
+    incompleteRoute.defaultRouteVia.clear();
+    expect(
+        !convertNetworkStatusToConfigSnapshot(
+            "raspi-001",
+            incompleteRoute,
+            &snapshot,
+            &error) &&
+            error == "network_status_default_route_is_incomplete",
+        "conversion rejects half of a default route");
+}
+
+void testLiveCollectionHasConversionMetadata()
+{
+    const NetworkStatus status = collectNetworkStatus();
+    expect(!status.hostname.empty(), "live collection has hostname");
+    expect(
+        status.collectedAtEpochSeconds > 0,
+        "live collection has epoch timestamp");
+
+    ConfigSnapshotRequest snapshot;
+    std::string error;
+    expect(
+        convertNetworkStatusToConfigSnapshot(
+            "live-test-device",
+            status,
+            &snapshot,
+            &error),
+        "live collection converts to config snapshot model");
+}
+
 } // namespace
 
 int main()
@@ -73,6 +210,10 @@ int main()
     testMissingDefaultRoute();
     testDnsParsing();
     testSnapshotTimeFormatting();
+    testArpNeighborParsing();
+    testConfigSnapshotConversion();
+    testConfigSnapshotConversionRejectsInvalidInput();
+    testLiveCollectionHasConversionMetadata();
 
     if (failures != 0)
     {

@@ -1,5 +1,6 @@
 #include "DeviceServer.h"
 
+#include "ConfigSnapshotProtocol.h"
 #include "DeviceProtocol.h"
 #include "DeviceSession.h"
 #include "EventLoop.h"
@@ -165,6 +166,11 @@ void DeviceServer::onFrame(
     {
         // status_report 更新设备最新运行状态，也代表设备仍然活跃。
         handleStatusReport(connection, session, fields, receiveTime);
+    }
+    else if (type->second == "config_snapshot")
+    {
+        // config_snapshot 保存设备当前网络实配，也代表设备仍然活跃。
+        handleConfigSnapshot(connection, session, fields, receiveTime);
     }
     else
     {
@@ -366,6 +372,60 @@ void DeviceServer::handleStatusReport(
         request.diskUsage,
         request.temperature,
         static_cast<unsigned long long>(request.uptimeSeconds),
+        receiveTime.toString().c_str());
+}
+
+void DeviceServer::handleConfigSnapshot(
+    const TcpConnectionPtr &connection,
+    const std::shared_ptr<DeviceSession> &session,
+    const DeviceFields &fields,
+    Timestamp receiveTime)
+{
+    if (!session->registered()) // 未注册的连接不允许发送 config_snapshot
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(
+            connection,
+            "unregistered_device",
+            "config_snapshot requires successful registration");
+        return;
+    }
+
+    ConfigSnapshotRequest request;
+    std::string error;
+    if (!parseConfigSnapshotRequest(fields, &request, &error))//解析config_snapshot请求
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(connection, "invalid_config_snapshot", error);
+        return;
+    }
+
+    if (request.deviceId != session->deviceId())//设备id一致性检验
+    {
+        rejectedFrames_.fetch_add(1);
+        sendError(
+            connection,
+            "config_snapshot_device_mismatch",
+            "config snapshot device_id does not match registered session");
+        return;
+    }
+
+    session->updateConfigSnapshot(request, receiveTime);    //合法报文，更新会话的最新网络配置快照
+    codec_.send(        //构造config_snapshot_ack报文并发送
+        connection,
+        buildConfigSnapshotAck(
+            request.deviceId,
+            Timestamp::now().toString()));
+    LOG_INFO(
+        "device_config_snapshot device_id=%s hostname=%s "
+        "collected_at_epoch_seconds=%llu dns=%zu interfaces=%zu "
+        "neighbors=%zu received_at=%s",
+        request.deviceId.c_str(),
+        request.hostname.c_str(),
+        static_cast<unsigned long long>(request.collectedAtEpochSeconds),
+        request.dnsServers.size(),
+        request.interfaces.size(),
+        request.neighbors.size(),
         receiveTime.toString().c_str());
 }
 

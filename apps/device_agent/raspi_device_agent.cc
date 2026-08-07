@@ -14,7 +14,10 @@
 #include <string>
 #include <thread>
 
+#include "ConfigSnapshotAdapter.h"
+#include "ConfigSnapshotProtocol.h"
 #include "DeviceProtocol.h"
+#include "NetworkStatus.h"
 #include "SystemStatus.h"
 
 namespace
@@ -32,6 +35,7 @@ struct AgentOptions
     uint16_t port;
     int heartbeatIntervalMs;
     int statusIntervalMs;
+    int configIntervalMs;
     int reconnectIntervalMs;
 
     AgentOptions()
@@ -40,6 +44,7 @@ struct AgentOptions
         , port(0)
         , heartbeatIntervalMs(5000)
         , statusIntervalMs(5000)
+        , configIntervalMs(30000)
         , reconnectIntervalMs(3000)
     {
     }
@@ -59,6 +64,7 @@ void printUsage(const char *program)
         << " [--software-version 1.0.0]"
         << " [--heartbeat-interval-ms 5000]"
         << " [--status-interval-ms 5000]"
+        << " [--config-interval-ms 30000]"
         << " [--reconnect-interval-ms 3000]\n";
 }
 
@@ -118,6 +124,12 @@ bool parseOptions(int argc, char *argv[], AgentOptions *options)
             options->statusIntervalMs =
                 static_cast<int>(::strtol(value.c_str(), nullptr, 10));
         }
+        else if (argument == "--config-interval-ms" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            options->configIntervalMs =
+                static_cast<int>(::strtol(value.c_str(), nullptr, 10));
+        }
         else if (argument == "--reconnect-interval-ms" &&
                  readValue(argc, argv, &i, &value))
         {
@@ -135,6 +147,7 @@ bool parseOptions(int argc, char *argv[], AgentOptions *options)
            !options->deviceId.empty() &&
            options->heartbeatIntervalMs > 0 &&
            options->statusIntervalMs > 0 &&
+           options->configIntervalMs > 0 &&
            options->reconnectIntervalMs > 0;
 }
 
@@ -357,6 +370,68 @@ bool sendStatusReport(
     return true;
 }
 
+bool sendConfigSnapshot(int socketFd, const AgentOptions &options)
+{
+    const NetworkStatus networkStatus = collectNetworkStatus();
+
+    ConfigSnapshotRequest snapshot;
+    std::string error;
+    if (!convertNetworkStatusToConfigSnapshot(
+            options.deviceId,
+            networkStatus,
+            &snapshot,
+            &error))
+    {
+        std::cerr << "agent config_snapshot_failed stage=convert reason="
+                  << error << "\n";
+        return false;
+    }
+
+    std::string body;
+    if (!buildConfigSnapshotRequest(snapshot, &body, &error))
+    {
+        std::cerr << "agent config_snapshot_failed stage=encode reason="
+                  << error << "\n";
+        return false;
+    }
+
+    DeviceFields fields;
+    if (!requestAndParse(socketFd, body, &fields))
+    {
+        std::cerr << "agent config_snapshot_failed stage=transport "
+                  << "reason=no_response\n";
+        return false;
+    }
+
+    if (fields["type"] != "config_snapshot_ack" ||
+        fields["status"] != "ok" ||
+        fields["device_id"] != options.deviceId)
+    {
+        std::cerr << "agent config_snapshot_rejected type=" << fields["type"]
+                  << " status=" << fields["status"];
+        if (fields.find("code") != fields.end())
+        {
+            std::cerr << " code=" << fields["code"];
+        }
+        std::cerr << "\n";
+        return false;
+    }
+
+    std::cout << "agent config_snapshot_ok device_id=" << options.deviceId
+              << " hostname=" << snapshot.hostname
+              << " default_route_dev="
+              << (snapshot.defaultRouteDev.empty()
+                      ? "none"
+                      : snapshot.defaultRouteDev)
+              << " dns=" << snapshot.dnsServers.size()
+              << " interfaces=" << snapshot.interfaces.size()
+              << " neighbors=" << snapshot.neighbors.size()
+              << " collected_at_epoch_seconds="
+              << snapshot.collectedAtEpochSeconds
+              << " server_time=" << fields["server_time"] << "\n";
+    return true;
+}
+
 void runSession(int socketFd, const AgentOptions &options)
 {
     if (!registerDevice(socketFd, options))
@@ -370,6 +445,7 @@ void runSession(int socketFd, const AgentOptions &options)
     typedef std::chrono::steady_clock Clock;
     Clock::time_point nextHeartbeat = Clock::now();
     Clock::time_point nextStatus = Clock::now();
+    Clock::time_point nextConfig = Clock::now();
 
     while (g_running)
     {
@@ -392,6 +468,16 @@ void runSession(int socketFd, const AgentOptions &options)
             }
             nextStatus =
                 now + std::chrono::milliseconds(options.statusIntervalMs);
+        }
+
+        if (now >= nextConfig)
+        {
+            if (!sendConfigSnapshot(socketFd, options))
+            {
+                return;
+            }
+            nextConfig =
+                now + std::chrono::milliseconds(options.configIntervalMs);
         }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(100));

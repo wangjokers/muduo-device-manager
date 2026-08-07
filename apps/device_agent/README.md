@@ -1,8 +1,13 @@
 # Raspberry Pi / Linux Device Agent
 
 `raspi_device_agent` 是设备侧程序，可以运行在树莓派或普通 Linux 上。它会连接
-`DeviceServer`，注册设备，周期发送心跳，并从 Linux 系统接口采集真实状态后通过
-`status_report` 上报。
+`DeviceServer`，注册设备，周期发送心跳，并从 Linux 系统接口采集真实运行状态和网络配置，
+分别通过 `status_report` 与 `config_snapshot` 上报。
+
+网络配置侧目前已经能够采集 hostname、默认路由、DNS、IPv4 接口和 ARP 邻居，
+通过 `ConfigSnapshotAdapter` 转换为 `ConfigSnapshotRequest`，按配置周期编码和发送。
+服务端校验并保存最新快照、返回 `config_snapshot_ack`，Agent 会校验 ACK 类型、状态和
+设备 ID。当前已经形成内存态端到端上报闭环，但还没有持久化、配置基线或差异检测。
 
 ## 协议
 
@@ -17,6 +22,7 @@ Agent 继续使用当前设备协议：
 1. `register`：上报 `device_id`、`device_type`、`software_version`。
 2. `heartbeat`：周期保活。
 3. `status_report`：周期上报 CPU、内存、磁盘、温度和 uptime。
+4. `config_snapshot`：周期上报 hostname、默认路由、DNS、接口和邻居，并等待 ACK。
 
 ## 采集来源
 
@@ -28,11 +34,37 @@ Agent 继续使用当前设备协议：
 | `temperature` | `/sys/class/thermal/thermal_zone0/temp`，不存在时为 `-1` |
 | `uptime_seconds` | `/proc/uptime` |
 
+网络配置采集来源：
+
+| 字段 | 来源 |
+|---|---|
+| hostname | `gethostname()` |
+| 默认路由接口和网关 | `/proc/net/route` |
+| DNS | `/etc/resolv.conf` |
+| IPv4 接口和 UP 状态 | `getifaddrs()` |
+| IPv4 邻居、MAC 和接口 | `/proc/net/arp` |
+| 快照 epoch 时间 | `time()` |
+
+采集层到协议模型的转换关系：
+
+```text
+collectNetworkStatus()
+  -> NetworkStatus
+  -> convertNetworkStatusToConfigSnapshot(deviceId, ...)
+  -> ConfigSnapshotRequest
+  -> buildConfigSnapshotRequest() + 4 字节网络序长度帧 + TCP send
+  -> DeviceServer 校验并保存 + config_snapshot_ack
+  -> Agent 校验 ACK 的 type/status/device_id
+```
+
+`/proc/net/arp` 的 `0x2` 表示 ARP 条目已完成地址解析，当前映射为 `complete`；其他
+条目映射为 `incomplete`。这和 rtnetlink 邻居状态 `NUD_REACHABLE` 不是同一个概念。
+
 ## 本机编译
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target raspi_device_agent system_status_test -j2
+cmake --build build --target raspi_device_agent system_status_test network_status_test -j2
 ```
 
 含义：
@@ -63,6 +95,7 @@ cmake --build build --target raspi_device_agent system_status_test -j2
   --device-id raspi-local-001 \
   --heartbeat-interval-ms 5000 \
   --status-interval-ms 5000 \
+  --config-interval-ms 30000 \
   --reconnect-interval-ms 3000
 ```
 
@@ -73,6 +106,7 @@ agent connected host=127.0.0.1 port=9000
 agent register_ok device_id=raspi-local-001 online_devices=1
 agent heartbeat_ok device_id=raspi-local-001 ...
 agent status_ok device_id=raspi-local-001 cpu=... memory=... disk=... temperature=... uptime_seconds=...
+agent config_snapshot_ok device_id=raspi-local-001 hostname=... default_route_dev=... dns=... interfaces=... neighbors=...
 ```
 
 预期服务端日志：
@@ -81,6 +115,7 @@ agent status_ok device_id=raspi-local-001 cpu=... memory=... disk=... temperatur
 device_registered device_id=raspi-local-001
 device_heartbeat device_id=raspi-local-001
 device_status_report device_id=raspi-local-001
+device_config_snapshot device_id=raspi-local-001 hostname=... dns=... interfaces=... neighbors=...
 ```
 
 ## 树莓派运行
@@ -112,8 +147,10 @@ cmake --build build --target raspi_device_agent -j2
   --device-id raspi-001 \
   --heartbeat-interval-ms 5000 \
   --status-interval-ms 5000 \
+  --config-interval-ms 30000 \
   --reconnect-interval-ms 3000
 ```
 
-当前 Agent 还不是后台服务，没有 systemd 单元、TLS、鉴权、配置下发或本地缓存。
-下一阶段可以增加 `config_update`，让服务端向设备端下发配置并由 Agent 返回 `config_ack`。
+当前 Agent 还不是后台服务，没有 systemd 单元、TLS、鉴权、配置下发或本地缓存；服务端
+快照也只保存在内存。下一阶段优先增加期望配置基线和字段级差异检测，再考虑
+`config_update` 下发。

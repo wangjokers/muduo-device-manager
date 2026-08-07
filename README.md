@@ -149,29 +149,30 @@
 ### 编译
 
 ```bash
-cmake -S . -B build
-cmake --build build -j
+./scripts/verify_build.sh
 ```
 
-生成的程序位于 `example/`：
+该脚本要求 `build-dev/` 不存在或为空，使用系统 `PATH` 中的 CMake、C++
+编译器和 Ninja 完成 fresh build，并运行全部 11 项 CTest。环境、配置、编译和
+测试日志写入 `build-dev/logs/`。生成的示例程序位于：
 
 ```text
-example/testserver
-example/http_health_server
-example/framed_echo_server
+build-dev/example/testserver
+build-dev/example/http_health_server
+build-dev/example/framed_echo_server
 ```
 
 原 EchoServer 仍监听 `127.0.0.1:8080`：
 
 ```bash
-LD_LIBRARY_PATH=./lib ./example/testserver
+LD_LIBRARY_PATH=./build-dev/lib ./build-dev/example/testserver
 printf 'hello' | nc 127.0.0.1 8080
 ```
 
 ### 运行和验证 HTTP Health Server
 
 ```bash
-LD_LIBRARY_PATH=./lib ./example/http_health_server
+LD_LIBRARY_PATH=./build-dev/lib ./build-dev/example/http_health_server
 ```
 
 另开终端验证：
@@ -186,7 +187,7 @@ curl -i http://127.0.0.1:8081/unknown
 ### 运行和验证 framed echo
 
 ```bash
-LD_LIBRARY_PATH=./lib ./example/framed_echo_server
+LD_LIBRARY_PATH=./build-dev/lib ./build-dev/example/framed_echo_server
 ```
 
 下面的客户端会把两个完整帧一次发送，验证粘包拆分和逐帧回显：

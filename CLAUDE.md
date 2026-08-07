@@ -5,29 +5,30 @@
 ## 构建与测试
 
 ```bash
-# 完整构建
-cmake -S . -B build && cmake --build build -j$(nproc)
+# fresh 完整构建并运行 11 项 CTest；build-dev 必须不存在或为空
+./scripts/verify_build.sh
 
-# 运行全部测试（含集成测试）
-cd build && ctest --output-on-failure
+# 已有 build-dev 的增量构建
+./scripts/dev-build.sh
 
 # 单独运行某个单元测试
-./build/apps/device_manager/device_message_codec_test
-./build/apps/device_manager/timer_queue_test
-./build/apps/device_manager/device_server_timeout_test
+./build-dev/apps/device_manager/device_message_codec_test
+./build-dev/apps/device_manager/timer_queue_test
+./build-dev/apps/device_manager/device_server_timeout_test
 
 # 运行集成测试
 python3 apps/device_manager/tests/integration_test.py \
-  --server ./build/apps/device_manager/device_server \
-  --agent ./build/apps/device_manager/mock_device_agent
+  --server ./build-dev/apps/device_manager/device_server \
+  --agent ./build-dev/apps/device_manager/mock_device_agent
 
 # 运行示例服务器（共享库需要 LD_LIBRARY_PATH）
-LD_LIBRARY_PATH=./lib ./build/example/testserver
-LD_LIBRARY_PATH=./lib ./build/example/http_health_server
-LD_LIBRARY_PATH=./lib ./build/example/framed_echo_server
+LD_LIBRARY_PATH=./build-dev/lib ./build-dev/example/testserver
+LD_LIBRARY_PATH=./build-dev/lib ./build-dev/example/http_health_server
+LD_LIBRARY_PATH=./build-dev/lib ./build-dev/example/framed_echo_server
 ```
 
-编译产物在 `build/`，静态库在 `lib/`，共享库在 `lib/libmuduo_core.so`。
+所有新编译产物均在 `build-dev/`，库位于 `build-dev/lib/`；不得使用仓库中旧
+`build/`、`lib/` 或 `example/` 二进制判断当前源码状态。
 
 ## 总体架构
 

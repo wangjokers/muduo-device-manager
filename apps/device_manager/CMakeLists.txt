@@ -1,4 +1,5 @@
 set(DEVICE_MANAGER_SOURCES
+    ConfigSnapshotProtocol.cc
     DeviceMessageCodec.cc
     DeviceProtocol.cc
     DeviceRegistry.cc
@@ -29,6 +30,23 @@ target_compile_options(device_message_codec_test PRIVATE -Wall -Wextra)
 
 add_test(NAME device_message_codec_test COMMAND device_message_codec_test)
 
+add_executable(
+    config_snapshot_protocol_test
+    tests/ConfigSnapshotProtocolTest.cc
+)
+target_link_libraries(
+    config_snapshot_protocol_test
+    device_manager_core
+    muduo_core
+    ${LIBS}
+)
+target_compile_options(config_snapshot_protocol_test PRIVATE -Wall -Wextra)
+
+add_test(
+    NAME config_snapshot_protocol_test
+    COMMAND config_snapshot_protocol_test
+)
+
 add_executable(timer_queue_test tests/TimerQueueTest.cc)
 target_link_libraries(timer_queue_test muduo_core ${LIBS})
 target_compile_options(timer_queue_test PRIVATE -Wall -Wextra)
@@ -55,6 +73,24 @@ target_compile_options(device_status_report_test PRIVATE -Wall -Wextra)
 
 add_test(NAME device_status_report_test COMMAND device_status_report_test)
 set_tests_properties(device_status_report_test PROPERTIES TIMEOUT 15)
+
+add_executable(
+    device_config_snapshot_test
+    tests/DeviceConfigSnapshotTest.cc
+)
+target_link_libraries(
+    device_config_snapshot_test
+    device_manager_core
+    muduo_core
+    ${LIBS}
+)
+target_compile_options(device_config_snapshot_test PRIVATE -Wall -Wextra)
+
+add_test(
+    NAME device_config_snapshot_test
+    COMMAND device_config_snapshot_test
+)
+set_tests_properties(device_config_snapshot_test PROPERTIES TIMEOUT 15)
 
 find_program(PYTHON3_EXECUTABLE NAMES python3)
 if(PYTHON3_EXECUTABLE)

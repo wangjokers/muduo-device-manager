@@ -18,6 +18,7 @@ namespace
 {
 
 const size_t kMaxDnsServers = 2;
+const size_t kMaxNeighbors = 256;
 
 bool readWholeFile(const std::string &path, std::string *content)
 {
@@ -232,6 +233,47 @@ std::vector<std::string> parseDnsServers(
     return servers;
 }
 
+std::vector<NetworkNeighborStatus> parseArpNeighbors(
+    const std::string &content,
+    size_t maxNeighbors)
+{
+    std::vector<NetworkNeighborStatus> neighbors;
+    std::istringstream input(content);
+    std::string line;
+    while (neighbors.size() < maxNeighbors && std::getline(input, line))
+    {
+        std::istringstream row(line);
+        std::string ipAddress;
+        std::string hardwareType;
+        std::string flagsText;
+        std::string macAddress;
+        std::string mask;
+        std::string interfaceName;
+        row >> ipAddress >> hardwareType >> flagsText >>
+            macAddress >> mask >> interfaceName;
+        if (!row || ipAddress == "IP")
+        {
+            continue;
+        }
+
+        uint32_t flags = 0;
+        if (!parseHexUint32(flagsText, &flags))
+        {
+            continue;
+        }
+
+        NetworkNeighborStatus neighbor;
+        neighbor.ipAddress = ipAddress;
+        neighbor.macAddress = macAddress;
+        neighbor.interfaceName = interfaceName;
+        // /proc/net/arp 的 0x2 表示条目已经完成地址解析；它不是
+        // rtnetlink 的 NUD_REACHABLE，因此这里使用 complete/incomplete。
+        neighbor.state = (flags & 0x2U) != 0 ? "complete" : "incomplete";
+        neighbors.push_back(neighbor);
+    }
+    return neighbors;
+}
+
 std::string formatSnapshotTime(time_t now)
 {
     struct tm localTime;
@@ -255,6 +297,7 @@ std::string formatSnapshotTime(time_t now)
 NetworkStatus collectNetworkStatus()
 {
     NetworkStatus status;
+    const time_t now = ::time(nullptr);
     status.hostname = readHostname();//调用本机的hostname
 
     std::string routeContent;//读取内核 路由表
@@ -264,8 +307,9 @@ NetworkStatus collectNetworkStatus()
             &status.defaultRouteDev,
             &status.defaultRouteVia))
     {
-        status.defaultRouteDev = "unknown";
-        status.defaultRouteVia = "0.0.0.0";
+        // 没有默认路由时两个字段同时留空，避免把 "unknown" 当作真实配置。
+        status.defaultRouteDev.clear();
+        status.defaultRouteVia.clear();
     }
 
     std::string resolvConf;
@@ -275,6 +319,15 @@ NetworkStatus collectNetworkStatus()
     }
 
     status.interfaces = collectInterfaces(status.defaultRouteDev);//采集 所有的网络接口
-    status.snapshotTime = formatSnapshotTime(::time(nullptr));//生成快照时间戳
+
+    std::string arpContent;
+    if (readWholeFile("/proc/net/arp", &arpContent))
+    {
+        status.neighbors = parseArpNeighbors(arpContent, kMaxNeighbors);
+    }
+
+    status.collectedAtEpochSeconds =
+        now > 0 ? static_cast<uint64_t>(now) : 0;
+    status.snapshotTime = formatSnapshotTime(now);//生成快照时间戳
     return status;
 }

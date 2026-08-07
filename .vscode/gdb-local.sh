@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-GDB_HOME="${HOME}/.local/toolchains/gdb15"
-export LD_LIBRARY_PATH="${GDB_HOME}/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH}"
+if ! command -v gdb >/dev/null 2>&1; then
+  echo "gdb is not available on PATH" >&2
+  exit 1
+fi
 
-exec "${GDB_HOME}/usr/bin/gdb" "$@"
+exec gdb "$@"

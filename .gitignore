@@ -1,0 +1,10 @@
+# CMake out-of-source build trees.
+/build/
+/build-*/
+
+# Legacy source-tree outputs. These paths are currently tracked; removing them
+# from Git history/index is intentionally deferred to a separate change.
+/lib/
+/example/testserver
+/example/http_health_server
+/example/framed_echo_server

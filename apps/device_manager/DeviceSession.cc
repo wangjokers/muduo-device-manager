@@ -58,6 +58,12 @@ DeviceStatusSnapshot DeviceSession::latestStatus() const
     return latestStatus_;
 }
 
+DeviceConfigSnapshotState DeviceSession::latestConfigSnapshot() const
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    return latestConfigSnapshot_;
+}
+
 bool DeviceSession::expired(const Timestamp &now, int timeoutSeconds) const
 {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -102,4 +108,17 @@ void DeviceSession::updateStatus(
     latestStatus_.uptimeSeconds = status.uptimeSeconds;
     latestStatus_.reportedAt = reportedAt;
     lastSeen_ = reportedAt;
+}
+
+void DeviceSession::updateConfigSnapshot(
+    const ConfigSnapshotRequest &snapshot,
+    const Timestamp &receivedAt)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    latestConfigSnapshot_.valid = true;
+    latestConfigSnapshot_.snapshot = snapshot;
+    latestConfigSnapshot_.receivedAt = receivedAt;
+
+    // 合法配置快照同样证明设备仍然活跃，因此刷新统一的 lastSeen。
+    lastSeen_ = receivedAt;
 }

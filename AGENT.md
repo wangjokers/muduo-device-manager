@@ -14,6 +14,117 @@
 
 ## MVP 变更记录
 
+### 2026-08-05 raspi Agent 配置快照端到端闭环
+
+目标：补齐简历中“Agent 采集网络配置并上传”的核心缺口，让真实 Linux 采集结果经过协议和
+TCP 到达 DeviceServer，而不再停留在 Adapter 或服务端独立测试。
+
+已修改：
+
+- `raspi_device_agent` 新增 `--config-interval-ms`，默认 30000 ms；注册后使用
+  `steady_clock` 独立调度配置快照。
+- `sendConfigSnapshot()` 串联 `collectNetworkStatus()`、Adapter、严格协议编码、现有
+  4 字节长度帧发送，并校验 ACK 的 type、status 和 device ID。
+- 新增 `raspi_config_snapshot_integration_test`，实际启动 DeviceServer 与真实 Agent，
+  验证 Linux 采集、编码发送、服务端保存和 Agent ACK 校验。
+- CTest 数量断言更新为 11，并同步 Agent/Manager README、项目地图和学习笔记。
+
+验证记录：新增端到端测试在本机真实 Linux/WSL 采集环境通过。一次完整回归曾因用户暂停在
+GDB 中的旧测试进程占用固定端口 19335 而超时；结束该调试进程并确认端口释放后，完整
+11/11 CTest 通过，总耗时约 8.0 秒。
+
+边界：配置快照上报已经形成内存态闭环，但尚未上树莓派实机验证，也没有期望配置基线、
+字段级差异、漂移告警或持久化。
+
+### 2026-08-05 config_snapshot 服务端接收与会话保存
+
+目标：把已经完成的配置快照模型和协议接入 DeviceServer，先完成服务端半条链路，再单独推进
+真实 Agent 周期采集和发送，便于逐层学习和断点验证。
+
+已修改：
+
+- `DeviceServer::onFrame()` 新增 `config_snapshot` 分发；处理函数依次校验注册态、严格解析
+  Body、比对快照设备 ID 与会话注册 ID，成功后回复 `config_snapshot_ack`。
+- `DeviceSession` 新增线程安全的最新配置快照状态，保存设备采集内容、服务端接收时间，
+  并用合法快照刷新 `lastSeen`。
+- 新增 `device_config_snapshot_test`，覆盖会话覆盖语义，以及未注册、正常、设备 ID 不匹配、
+  非法 DNS 四种真实回环 TCP 场景。
+- fresh build 测试数量断言从 9 更新为 10，并同步设备管理/Agent README、项目地图和学习笔记。
+
+验证记录：`build-dev/` 增量构建成功；修正测试关闭最后一个客户端后过早退出 mainLoop 的
+清理竞态，`device_config_snapshot_test` 连续运行 20 次全部通过；完整 10/10 CTest 通过，
+总耗时约 7.6 秒。
+
+边界：DeviceServer 已可接收并保存快照，但 `raspi_device_agent` 尚未调用采集、转换、编码和
+发送逻辑，因此真实设备到服务端的配置快照闭环尚未完成；仍无持久化、基线和差异检测。
+
+### 2026-08-04 NetworkStatus 到 ConfigSnapshotRequest 转换
+
+目标：把设备侧真实 Linux 网络采集结果映射到已经定义的配置快照协议模型，同时补齐简历中
+“邻居信息”和可跨时区比较的采集时间字段；本阶段仍不接入 TCP 发送。
+
+已修改：
+
+- `NetworkStatus` 新增 `collectedAtEpochSeconds` 和 `NetworkNeighborStatus` 列表；保留
+  `snapshotTime` 仅用于人类可读展示。
+- `NetworkStatus.cc` 新增 `/proc/net/arp` 解析，按 flags `0x2` 映射
+  `complete/incomplete`；没有默认路由时改为两个字段同时留空，不再制造 `unknown` 配置值。
+- 新增 `ConfigSnapshotAdapter.h/.cc`，把采集模型转换成 `ConfigSnapshotRequest`，校验
+  device ID、hostname、epoch、默认路由成对关系和集合数量上限。
+- 扩展 `network_status_test`，覆盖 ARP 完整/未完成条目、数量限制、完整字段映射、非法
+  timestamp/默认路由，以及当前 Linux 环境的真实采集可转换性。
+- 同步设备 Agent README、设备管理 README、项目地图和学习笔记。
+
+验证记录：`build-dev/` 增量构建成功，`network_status_test` 独立运行通过；完整 9/9
+CTest 通过，总耗时约 7.2 秒。
+
+边界：当前链路结束在内存中的 `ConfigSnapshotRequest`；尚未调用
+`buildConfigSnapshotRequest()`、发送 TCP 帧、接收服务端 ACK 或保存到 DeviceSession。
+
+### 2026-08-02 config_snapshot 数据模型和协议编解码
+
+目标：按简历配置一致性方向推进第一步，在不改变现有 TCP 长度帧的前提下，建立可独立测试的
+配置快照模型和 Body 协议。
+
+已修改：
+
+- 新增 `ConfigSnapshot.h`，建模设备 ID、hostname、采集时间、默认路由、DNS、接口和邻居。
+- 新增 `ConfigSnapshotProtocol.h/.cc`，实现 `config_snapshot` 请求的严格编码/解析及
+  `config_snapshot_ack`；列表数量上限分别为 DNS 8、接口 64、邻居 256。
+- 协议使用 Unix epoch 秒表达采集时间；默认路由字段成对出现，接口布尔值只接受
+  `true/false`，拒绝越界 count、隐藏索引字段、重复接口和分隔符注入。
+- 编码和解析共同校验 DNS IP、IPv4 路由/接口/邻居地址以及邻居 MAC 格式。
+- 新增 `config_snapshot_protocol_test` 并接入 CTest，覆盖 5 组正常和异常场景。
+- 同步 `apps/device_manager/README.md`、`docs/project-map.md`、
+  `docs/learning-notes.md` 和 fresh build 的测试数量断言。
+
+验证记录：`build-dev/` 增量构建成功，新增协议测试通过；随后使用独立空目录
+`/tmp/muduo-config-snapshot-build-20260802` 完成 fresh configure/build，61 个构建步骤成功，
+9/9 CTest 通过，总耗时约 7.1 秒。
+
+边界：当前只完成纯模型与完整 Body 编解码，尚未接入 Agent 采集发送、DeviceServer 接收、
+Session 保存、期望基线或差异检测，不能声称配置快照上报闭环已经完成。
+
+### 2026-07-26 Day 01 可重复构建基线
+
+目标：从 `4b2c191ac4ef437f5ce838241d1cb508778d0301` 建立不依赖仓库旧产物或
+个人 GCC13 目录的可信构建基线。
+
+已修改：
+
+- 新建 `sprint/jd-alignment-2w` 分支，完整基线 SHA 记录在
+  `docs/build-reproduction.md`；按要求未自动提交或创建标签。
+- CMake 库和示例程序改为输出到所选构建树，不再覆盖 `lib/` 或 `example/`。
+- 新增 `.gitignore` 和生成物清单；确认 Git 跟踪 148 个旧生成物，但不在本次删除。
+- 新增 `scripts/verify_build.sh`，从空 `build-dev/` 保存环境、configure、build、
+  测试清单和 CTest 日志。
+- `scripts/dev-build.sh` 与 VSCode 构建/调试入口改用系统 PATH 工具链和
+  `build-dev/`。
+
+验证记录：原样 HEAD 临时干净快照 8/8 CTest 通过；隔离输出后的仓库内 fresh
+`build-dev/` 再次 8/8 通过；Python 集成测试独立执行通过。未修改网络协议，pcap
+不适用。详细命令、版本和逐项结果见 `docs/build-reproduction.md`。
+
 ### 2026-07-21 跨线程 send 生命周期修复
 
 目标：复现并修复非连接线程调用 `TcpConnection::send()` 时，延迟任务仅保存

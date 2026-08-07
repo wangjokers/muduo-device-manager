@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdint.h>
 #include <time.h>
 
 #include <string>
@@ -18,6 +19,14 @@ struct NetworkInterfaceStatus
     }
 };
 
+struct NetworkNeighborStatus
+{
+    std::string ipAddress;
+    std::string macAddress;
+    std::string interfaceName;
+    std::string state;
+};
+
 struct NetworkStatus
 {
     std::string hostname;
@@ -25,7 +34,14 @@ struct NetworkStatus
     std::string defaultRouteVia;
     std::vector<std::string> dnsServers;
     std::vector<NetworkInterfaceStatus> interfaces;
+    std::vector<NetworkNeighborStatus> neighbors;
+    uint64_t collectedAtEpochSeconds;
     std::string snapshotTime;
+
+    NetworkStatus()
+        : collectedAtEpochSeconds(0)
+    {
+    }
 };
 
 bool parseDefaultRoute(
@@ -35,6 +51,9 @@ bool parseDefaultRoute(
 std::vector<std::string> parseDnsServers(
     const std::string &content,
     size_t maxServers);
+std::vector<NetworkNeighborStatus> parseArpNeighbors(
+    const std::string &content,
+    size_t maxNeighbors);
 std::string formatSnapshotTime(time_t now);
 
 NetworkStatus collectNetworkStatus();

@@ -5,7 +5,7 @@
       "name": "Stage2: device_server register + heartbeat",
       "type": "cppdbg",
       "request": "launch",
-      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/device_server",
+      "program": "${workspaceFolder}/build-dev/apps/device_manager/device_server",
       "args": [
         "--host", "127.0.0.1",
         "--port", "19210",
@@ -17,7 +17,7 @@
       "environment": [
         {
           "name": "LD_LIBRARY_PATH",
-          "value": "${workspaceFolder}/lib"
+          "value": "${workspaceFolder}/build-dev/lib"
         }
       ],
       "MIMode": "gdb",
@@ -37,7 +37,7 @@
       "name": "Stage3: device_server timeout (TimerQueue)",
       "type": "cppdbg",
       "request": "launch",
-      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/device_server",
+      "program": "${workspaceFolder}/build-dev/apps/device_manager/device_server",
       "args": [
         "--host", "127.0.0.1",
         "--port", "19211",
@@ -49,7 +49,7 @@
       "environment": [
         {
           "name": "LD_LIBRARY_PATH",
-          "value": "${workspaceFolder}/lib"
+          "value": "${workspaceFolder}/build-dev/lib"
         }
       ],
       "MIMode": "gdb",
@@ -69,13 +69,13 @@
       "name": "Stage3: timer_queue_test",
       "type": "cppdbg",
       "request": "launch",
-      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/timer_queue_test",
+      "program": "${workspaceFolder}/build-dev/apps/device_manager/timer_queue_test",
       "args": [],
       "cwd": "${workspaceFolder}",
       "environment": [
         {
           "name": "LD_LIBRARY_PATH",
-          "value": "${workspaceFolder}/lib"
+          "value": "${workspaceFolder}/build-dev/lib"
         }
       ],
       "MIMode": "gdb",
@@ -95,7 +95,7 @@
       "name": "Day3: device_server connection lifecycle",
       "type": "cppdbg",
       "request": "launch",
-      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/device_server",
+      "program": "${workspaceFolder}/build-dev/apps/device_manager/device_server",
       "args": [
         "--host", "0.0.0.0",
         "--port", "19220",
@@ -107,7 +107,7 @@
       "environment": [
         {
           "name": "LD_LIBRARY_PATH",
-          "value": "${workspaceFolder}/lib"
+          "value": "${workspaceFolder}/build-dev/lib"
         }
       ],
       "MIMode": "gdb",
@@ -131,13 +131,13 @@
       "name": "Day5: cross-thread TcpConnection::send",
       "type": "cppdbg",
       "request": "launch",
-      "program": "/tmp/muduo-device-manager-debug/apps/device_manager/cross_thread_send_test",
+      "program": "${workspaceFolder}/build-dev/apps/device_manager/cross_thread_send_test",
       "args": [],
       "cwd": "${workspaceFolder}",
       "environment": [
         {
           "name": "LD_LIBRARY_PATH",
-          "value": "${workspaceFolder}/lib"
+          "value": "${workspaceFolder}/build-dev/lib"
         }
       ],
       "MIMode": "gdb",

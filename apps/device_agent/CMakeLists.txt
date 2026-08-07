@@ -1,4 +1,5 @@
 set(DEVICE_AGENT_SOURCES
+    ConfigSnapshotAdapter.cc
     NetworkStatus.cc
     SystemStatus.cc
 )
@@ -13,6 +14,7 @@ target_compile_options(device_agent_core PRIVATE -Wall -Wextra)
 add_executable(
     raspi_device_agent
     raspi_device_agent.cc
+    ${CMAKE_SOURCE_DIR}/apps/device_manager/ConfigSnapshotProtocol.cc
     ${CMAKE_SOURCE_DIR}/apps/device_manager/DeviceProtocol.cc
 )
 target_include_directories(raspi_device_agent PRIVATE
@@ -39,3 +41,19 @@ target_link_libraries(network_status_test device_agent_core ${LIBS})
 target_compile_options(network_status_test PRIVATE -Wall -Wextra)
 
 add_test(NAME network_status_test COMMAND network_status_test)
+
+find_program(PYTHON3_EXECUTABLE NAMES python3)
+if(PYTHON3_EXECUTABLE)
+    add_test(
+        NAME raspi_config_snapshot_integration_test
+        COMMAND
+            ${PYTHON3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/RaspiConfigSnapshotIntegrationTest.py
+            --server $<TARGET_FILE:device_server>
+            --agent $<TARGET_FILE:raspi_device_agent>
+    )
+    set_tests_properties(
+        raspi_config_snapshot_integration_test
+        PROPERTIES TIMEOUT 15
+    )
+endif()

@@ -12,11 +12,15 @@ Stage 5 在现有 muduo 风格网络库之上完成设备接入、注册、心�
 - 服务端通过 `TimerQueue` 周期扫描超时设备并关闭连接；
 - 设备发送 `status_report` 上报最新运行状态并接收 `status_ack`；
 - `raspi_device_agent` 可在树莓派或普通 Linux 上采集真实系统状态并周期上报；
+- `raspi_device_agent` 周期采集 hostname、默认路由、DNS、接口和邻居并上报配置快照；
 - 重复 `device_id` 被拒绝；
 - 连接断开后按连接身份清理在线状态。
 
-当前已实现设备接入、注册、心跳、TimerQueue 超时下线、状态上报和 Linux 设备侧 Agent，不包含
-配置快照、配置下发、配置差异检测或持久化。
+当前已实现设备接入、注册、心跳、TimerQueue 超时下线、状态上报和 Linux 设备侧 Agent。
+`config_snapshot` 已完成纯数据模型、Body 编解码和 ACK 格式；设备侧也已完成真实
+`NetworkStatus` 到 `ConfigSnapshotRequest` 的转换和周期发送。DeviceServer 校验并接收快照，
+`DeviceSession` 线程安全地保存最新一份快照并返回 ACK，Agent 校验 ACK。当前已经完成
+真实 Linux 设备到服务端的内存态配置快照上报闭环，但仍不包含配置下发、配置差异检测或持久化。
 
 ## 架构与边界
 
@@ -123,6 +127,44 @@ device_id=device-001
 server_time=2026/06/24 12:00:00
 ```
 
+配置快照请求：
+
+```text
+type=config_snapshot
+device_id=raspi-001
+hostname=raspberrypi
+collected_at_epoch_seconds=1785686400
+default_route_dev=eth0
+default_route_via=192.168.1.1
+dns_count=2
+dns_0=192.168.1.1
+dns_1=1.1.1.1
+interface_count=1
+interface_0_name=eth0
+interface_0_up=true
+interface_0_ipv4=192.168.1.20
+neighbor_count=1
+neighbor_0_ip=192.168.1.1
+neighbor_0_mac=02:00:00:00:00:01
+neighbor_0_interface=eth0
+neighbor_0_state=complete
+```
+
+配置快照响应格式：
+
+```text
+type=config_snapshot_ack
+status=ok
+device_id=raspi-001
+server_time=2026/08/02 12:00:00
+```
+
+协议层约束：DNS 最多 8 个、接口最多 64 个、邻居最多 256 个；列表通过
+`*_count` 和从 0 开始的索引字段编码。默认路由的接口和网关必须同时存在或同时缺失，
+接口 UP 状态只接受 `true`/`false`。解析器拒绝超过声明 count 的隐藏字段和换行、
+回车、`=` 分隔符注入，并校验 IPv4/IPv6 DNS、IPv4 路由/接口/邻居地址及标准
+六字节冒号分隔 MAC 格式。
+
 ## 注册流程
 
 1. 连接建立时创建未注册的 `DeviceSession`。
@@ -135,6 +177,14 @@ server_time=2026/06/24 12:00:00
 8. 状态上报必须来自已注册连接，且 `device_id` 必须与会话注册 ID 一致。
 9. `TimerQueue` 定期查找超过心跳超时时间的会话，并通过 `forceClose()` 关闭连接。
 10. 连接断开时，Registry 仅在设备 ID 和连接对象同时匹配时删除会话。
+
+配置快照处理流程：
+
+1. 未注册连接发送 `config_snapshot` 时返回 `unregistered_device`。
+2. `ConfigSnapshotProtocol` 校验字段、数量、索引以及 IP/MAC 等语义。
+3. 快照 `device_id` 必须与当前已注册会话一致。
+4. 合法快照覆盖 `DeviceSession` 中的上一份快照，并记录服务端接收时间、刷新 `lastSeen`。
+5. 服务端返回 `config_snapshot_ack`；当前数据仅保存在内存，连接结束后不会持久化。
 
 ## 编译
 
@@ -149,6 +199,8 @@ cmake --build build -j2
 build/apps/device_manager/device_server
 build/apps/device_manager/mock_device_agent
 build/apps/device_manager/device_message_codec_test
+build/apps/device_manager/config_snapshot_protocol_test
+build/apps/device_manager/device_config_snapshot_test
 build/apps/device_agent/raspi_device_agent
 build/apps/device_agent/system_status_test
 ```
@@ -189,6 +241,7 @@ build/apps/device_agent/system_status_test
   --device-id raspi-local-001 \
   --heartbeat-interval-ms 5000 \
   --status-interval-ms 5000 \
+  --config-interval-ms 30000 \
   --reconnect-interval-ms 3000
 ```
 
@@ -221,6 +274,26 @@ ctest --output-on-failure
 
 ```bash
 ./build/apps/device_manager/device_message_codec_test
+```
+
+单独运行配置快照协议测试：
+
+```bash
+./build/apps/device_manager/config_snapshot_protocol_test
+```
+
+运行配置快照服务端链路测试：
+
+```bash
+./build/apps/device_manager/device_config_snapshot_test
+```
+
+运行真实 Linux Agent 配置快照端到端测试：
+
+```bash
+python3 apps/device_agent/tests/RaspiConfigSnapshotIntegrationTest.py \
+  --server ./build/apps/device_manager/device_server \
+  --agent ./build/apps/device_agent/raspi_device_agent
 ```
 
 单独运行跨线程发送生命周期测试：

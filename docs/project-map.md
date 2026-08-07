@@ -13,6 +13,8 @@
 ├── apps/
 │   ├── device_manager/
 │       ├── CMakeLists.txt
+│       ├── ConfigSnapshot.h
+│       ├── ConfigSnapshotProtocol.h/.cc
 │       ├── DeviceMessageCodec.h/.cc
 │       ├── DeviceProtocol.h/.cc
 │       ├── DeviceRegistry.h/.cc
@@ -22,10 +24,13 @@
 │       ├── device_server_main.cc
 │       ├── mock_device_agent.cc
 │       └── tests/
+│           ├── ConfigSnapshotProtocolTest.cc
 │           ├── DeviceMessageCodecTest.cc
 │           └── integration_test.py
 │   └── device_agent/
 │       ├── CMakeLists.txt
+│       ├── ConfigSnapshotAdapter.h/.cc
+│       ├── NetworkStatus.h/.cc
 │       ├── SystemStatus.h/.cc
 │       ├── raspi_device_agent.cc
 │       └── tests/
@@ -34,7 +39,9 @@
 │   ├── network_arch.md
 │   ├── resume_evidence.md
 │   ├── project-map.md
-│   └── learning-notes.md
+│   ├── learning-notes.md
+│   ├── 项目阶段小结-2026-08-04.md
+│   └── 项目阶段小结-2026-08-04.docx
 ├── example/
 │   ├── CMakeLists.txt
 │   ├── testserver.cc
@@ -90,6 +97,8 @@
 - `apps/device_agent/` 是设备侧 Linux Agent，可在树莓派或普通 Linux 上采集真实系统状态并上报。
 - `docs/network_arch.md` 偏网络库架构说明；本文件偏全项目索引和阅读路线。
 - `docs/resume_evidence.md` 记录 Stage 1 简历证据和口径限制。
+- `docs/项目阶段小结-2026-08-04.md/.docx` 汇总当前已实现能力、测试证据、WSL
+  实采结果、简历差距和后续实施路线；Markdown 是维护源，DOCX 用于直接阅读。
 - `build/` 和 `lib/` 是构建产物目录，不作为阅读入口。
 
 ## 2. 构建目标
@@ -106,9 +115,12 @@
 | `apps/device_manager/` | `device_server` | 设备接入服务端，默认参数由命令行传入 |
 | `apps/device_manager/` | `mock_device_agent` | Linux socket 模拟设备 Agent |
 | `apps/device_manager/` | `device_message_codec_test` | Codec 单元测试 |
+| `apps/device_manager/` | `config_snapshot_protocol_test` | 配置快照 Body 往返与非法输入单元测试 |
+| `apps/device_manager/` | `device_config_snapshot_test` | 配置快照会话保存与真实 TCP 服务端处理测试 |
 | `apps/device_manager/tests` | `device_manager_integration_test` | 端到端集成测试，由 CTest 调用 Python |
 | `apps/device_agent/` | `device_agent_core` | 设备侧系统状态采集静态库 |
 | `apps/device_agent/` | `raspi_device_agent` | 树莓派/Linux 真实设备 Agent |
+| `apps/device_agent/tests` | `raspi_config_snapshot_integration_test` | 真实 Linux 采集、TCP 上报、服务端保存和 ACK 端到端测试 |
 | `apps/device_agent/tests` | `system_status_test` | `/proc`、`/sys` 状态解析轻量测试 |
 
 常用命令：
@@ -151,12 +163,15 @@ ctest --output-on-failure
 |---|---|---|
 | `DeviceMessageCodec` | `apps/device_manager/DeviceMessageCodec.h/.cc` | 设备协议分帧：`uint32_t 网络序 Body 长度 + Body`；处理半包、粘包、非法长度 |
 | `DeviceProtocol` | `apps/device_manager/DeviceProtocol.h/.cc` | Body 业务解析和响应构造；当前格式是一行一个 `key=value` |
-| `DeviceSession` | `apps/device_manager/DeviceSession.h/.cc` | 单连接设备会话；保存连接、注册态、设备字段、`lastSeen` 和最新状态 |
+| `ConfigSnapshot` | `apps/device_manager/ConfigSnapshot.h` | 配置快照纯数据模型：设备、采集时间、默认路由、DNS、接口和邻居 |
+| `ConfigSnapshotProtocol` | `apps/device_manager/ConfigSnapshotProtocol.h/.cc` | `config_snapshot` Body 编解码、列表数量边界、严格字段校验和 ACK 构造 |
+| `DeviceSession` | `apps/device_manager/DeviceSession.h/.cc` | 单连接设备会话；保存连接、注册态、`lastSeen`、最新状态和最新配置快照 |
 | `DeviceRegistry` | `apps/device_manager/DeviceRegistry.h/.cc` | 线程安全在线设备表：`device_id -> DeviceSession` |
-| `DeviceServer` | `apps/device_manager/DeviceServer.h/.cc` | 业务服务端；串联 `TcpServer`、Codec、Session、Registry、心跳、状态上报和超时扫描 |
+| `DeviceServer` | `apps/device_manager/DeviceServer.h/.cc` | 业务服务端；串联 Codec、Session、Registry、心跳、状态上报、配置快照和超时扫描 |
 | `device_server_main` | `apps/device_manager/device_server_main.cc` | 解析启动参数，忽略 `SIGPIPE`，创建 `EventLoop` 和 `DeviceServer` |
 | `mock_device_agent` | `apps/device_manager/mock_device_agent.cc` | 原生 socket 客户端；发送固定注册、心跳和状态上报帧，验证服务端行为 |
 | `DeviceMessageCodecTest` | `apps/device_manager/tests/DeviceMessageCodecTest.cc` | 单测 Codec 的完整帧、半包、粘包、非法长度和编码边界 |
+| `DeviceConfigSnapshotTest` | `apps/device_manager/tests/DeviceConfigSnapshotTest.cc` | 测试最新快照保存及未注册、正常、ID 不一致、非法快照 TCP 场景 |
 | `integration_test.py` | `apps/device_manager/tests/integration_test.py` | 当前覆盖注册、并发接入、重复 ID、半包/粘包、非法长度和异常后恢复 |
 
 ### 3.3 设备侧 Agent
@@ -164,7 +179,9 @@ ctest --output-on-failure
 | 模块 | 文件 | 职责 |
 |---|---|---|
 | `SystemStatus` | `apps/device_agent/SystemStatus.h/.cc` | 从 Linux 系统接口采集 CPU、内存、磁盘、温度和 uptime |
-| `raspi_device_agent` | `apps/device_agent/raspi_device_agent.cc` | 连接 `DeviceServer`，注册后周期发送心跳和真实 `status_report` |
+| `NetworkStatus` | `apps/device_agent/NetworkStatus.h/.cc` | 采集 hostname、默认路由、DNS、IPv4 接口、ARP 邻居和双格式采集时间 |
+| `ConfigSnapshotAdapter` | `apps/device_agent/ConfigSnapshotAdapter.h/.cc` | 把采集模型映射为协议无关的 `ConfigSnapshotRequest`，不做序列化或网络发送 |
+| `raspi_device_agent` | `apps/device_agent/raspi_device_agent.cc` | 注册后周期发送心跳、真实 `status_report` 和 `config_snapshot`，失败后重连 |
 | `SystemStatusTest` | `apps/device_agent/tests/SystemStatusTest.cc` | 测试 CPU、内存、温度、uptime 等解析函数 |
 
 设备侧 Agent 不依赖 muduo 网络库，直接使用 Linux socket。这样它可以独立放到树莓派上编译运行，
@@ -172,9 +189,9 @@ ctest --output-on-failure
 
 当前应用层能力边界：
 
-- 已有：设备注册、重复 `device_id` 拒绝、在线表、断开清理、心跳 ACK、`lastSeen`、状态上报、基于 `EventLoop::runEvery()` 的超时扫描。
+- 已有：设备注册、在线表、心跳/超时、状态上报，以及真实 Linux 网络配置采集、周期快照上报、服务端校验保存和 ACK 校验闭环。
 - 当前 Body 不是 JSON，而是 `key=value` 行格式。
-- 当前没有 `TcpClient`、持久化、HTTP API、配置快照、配置下发或配置差异检测。
+- 当前没有 `TcpClient`、持久化、HTTP API、配置下发或配置差异检测。
 - `apps/device_manager/README.md` 中写有心跳和状态上报手动验证用例；CTest 覆盖状态上报主路径和错误路径。
 
 ## 4. 主程序启动流程
@@ -255,6 +272,7 @@ apps/device_agent/raspi_device_agent.cc main(argc, argv)
   -> register_ack status=ok 后进入循环
        -> 到 heartbeat 时间：发送 heartbeat，等待 heartbeat_ack
        -> 到 status 时间：采集 SystemStatus，发送 status_report，等待 status_ack
+       -> 到 config 时间：采集 NetworkStatus，转换并发送 config_snapshot，等待并校验 ACK
   -> 连接断开或请求失败
        -> close socket
        -> 等待 --reconnect-interval-ms
@@ -468,6 +486,8 @@ DeviceRegistry::sessions_:
 - `registered_`
 - `connectedAt_`
 - `lastSeen_`
+- `latestStatus_`
+- `latestConfigSnapshot_`
 - `mutex_`
 
 `DeviceRegistry` 保存：
@@ -552,7 +572,27 @@ DeviceRegistry::add() 返回 false
 - 状态上报缺少或包含非法数值字段：`error code=invalid_status_report`。
 - 状态上报 `device_id` 和注册设备不一致：`error code=status_device_mismatch`。
 
-### 6.7 心跳超时扫描
+### 6.7 配置快照上报流程
+
+```text
+收到完整 config_snapshot Body
+  -> DeviceServer::onFrame()
+  -> type == config_snapshot
+  -> DeviceServer::handleConfigSnapshot()
+       -> 必须已经注册
+       -> parseConfigSnapshotRequest()
+       -> request.deviceId 必须等于 session->deviceId()
+       -> session->updateConfigSnapshot(request, receiveTime)
+       -> codec_.send(config_snapshot_ack)
+```
+
+`collectedAtEpochSeconds` 是设备采集时间，`receivedAt` 是服务端收包时间，二者不可混用。
+当前只保存最新一份内存快照，新快照会覆盖旧快照；合法快照同时刷新 `lastSeen`。
+
+拒绝场景：未注册返回 `unregistered_device`，字段非法返回 `invalid_config_snapshot`，
+设备 ID 不匹配返回 `config_snapshot_device_mismatch`。
+
+### 6.8 心跳超时扫描
 
 ```text
 DeviceServer::start()
@@ -573,7 +613,7 @@ TimerQueue::handleRead()
 
 注意：当前超时扫描已经接入 `EventLoop::runEvery()`，触发源来自 `timerfd`，不是应用层独立线程。
 
-### 6.8 Linux 设备 Agent 上报流程
+### 6.9 Linux 设备 Agent 上报流程
 
 ```text
 raspi_device_agent
@@ -587,10 +627,13 @@ raspi_device_agent
        Temperature: /sys/class/thermal/thermal_zone0/temp，不存在则 -1
        Uptime: /proc/uptime
   -> status_report
+  -> NetworkStatus 读取 hostname、默认路由、DNS、IPv4 接口和 ARP 邻居
+  -> ConfigSnapshotAdapter 转换业务模型
+  -> config_snapshot -> config_snapshot_ack
   -> 连接断开后按 reconnect interval 重连
 ```
 
-这一步让项目从“服务端协议闭环 + mock 设备”推进到“真实 Linux/树莓派设备接入”。
+这一步让项目从“服务端协议闭环 + mock 设备”推进到“真实 Linux/树莓派设备状态和配置接入”。
 
 ## 7. 重要类和函数索引
 
@@ -625,6 +668,7 @@ raspi_device_agent
 | `parseRegisterRequest` / `parseHeartbeatRequest` / `parseStatusReportRequest` | `apps/device_manager/DeviceProtocol.cc` | 业务字段校验 |
 | `DeviceSession::completeRegistration` | `apps/device_manager/DeviceSession.cc` | 注册态和 `lastSeen` 初始化 |
 | `DeviceSession::updateStatus` / `latestStatus` | `apps/device_manager/DeviceSession.cc` | 最新状态保存和读取 |
+| `DeviceSession::updateConfigSnapshot` / `latestConfigSnapshot` | `apps/device_manager/DeviceSession.cc` | 最新配置快照的线程安全覆盖和读取 |
 | `DeviceSession::expired` | `apps/device_manager/DeviceSession.cc` | 心跳超时判断 |
 | `DeviceRegistry::add` | `apps/device_manager/DeviceRegistry.cc` | 原子化检查重复 ID 和插入在线表 |
 | `DeviceRegistry::remove` | `apps/device_manager/DeviceRegistry.cc` | 按设备 ID 和连接身份双重删除 |
@@ -634,11 +678,12 @@ raspi_device_agent
 | `DeviceServer::handleRegister` | `apps/device_manager/DeviceServer.cc` | 注册成功/拒绝逻辑 |
 | `DeviceServer::handleHeartbeat` | `apps/device_manager/DeviceServer.cc` | 心跳合法性和 `lastSeen` 更新 |
 | `DeviceServer::handleStatusReport` | `apps/device_manager/DeviceServer.cc` | 状态上报合法性和最新状态更新 |
+| `DeviceServer::handleConfigSnapshot` | `apps/device_manager/DeviceServer.cc` | 配置快照注册态、协议和设备身份校验及 ACK |
 | `DeviceServer::checkHeartbeatTimeouts` | `apps/device_manager/DeviceServer.cc` | 定时扫描超时设备并关闭连接 |
 | `mock_device_agent` 的 `sendAll` / `receiveAll` | `apps/device_manager/mock_device_agent.cc` | TCP 短写、短读处理 |
 | `SystemStatus::collectSystemStatus` | `apps/device_agent/SystemStatus.cc` | Linux 系统状态采集入口 |
 | `parseCpuSampleLine` / `calculateCpuUsage` | `apps/device_agent/SystemStatus.cc` | `/proc/stat` 两次采样计算 CPU 使用率 |
-| `raspi_device_agent` 的 `connectToServer` / `runSession` | `apps/device_agent/raspi_device_agent.cc` | 设备侧连接、注册、周期心跳、状态上报和重连 |
+| `raspi_device_agent` 的 `connectToServer` / `runSession` / `sendConfigSnapshot` | `apps/device_agent/raspi_device_agent.cc` | 设备侧连接、周期任务、配置快照上报和重连 |
 
 ## 8. 后续阅读路线
 

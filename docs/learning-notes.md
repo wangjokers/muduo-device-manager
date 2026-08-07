@@ -297,6 +297,70 @@ TCP 是字节流，没有天然消息边界。项目用两种方式演示上层�
 - 后续从 `key=value` 切换到 JSON 时，不需要重写分帧。
 - 分帧逻辑可单测，不依赖真实网络连接。
 
+#### 4.1.1 config_snapshot 再拆成模型和协议
+
+配置快照不是直接塞进 `DeviceProtocol` 的一个大字符串，而是再拆成两部分：
+
+```text
+ConfigSnapshot.h
+  -> 纯 C++ 数据结构，不知道 key=value，也不知道 socket
+
+ConfigSnapshotProtocol.cc
+  -> ConfigSnapshotRequest <-> 完整 key=value Body
+
+DeviceMessageCodec.cc
+  -> 完整 Body <-> 4 字节网络序长度帧
+```
+
+一次完整发送在概念上是：
+
+```text
+Linux 采集结果
+  -> ConfigSnapshotRequest
+  -> buildConfigSnapshotRequest()
+  -> key=value Body
+  -> DeviceMessageCodec::encode()
+  -> [4-byte length][Body]
+  -> TCP byte stream
+```
+
+分层的价值是变化原因不同：数据模型会因业务字段变化，Body 编解码会因序列化格式变化，
+长度帧只会因传输协议变化。三者独立后，未来把 `key=value` 换成 JSON 不需要改 TCP
+半包/粘包处理，后续配置差异引擎也可以直接比较模型而不依赖网络连接。
+
+列表不能在文本协议中凭空表达边界，因此当前使用 `dns_count`、`interface_count`、
+`neighbor_count` 加索引字段。解析 count 后必须先检查上限，再 `reserve()` 和循环读取；
+否则攻击者可以伪造极大的 count 消耗 CPU。解析器还拒绝 count 之外的索引字段，避免
+发送方声称 `interface_count=0` 却偷偷附带 `interface_0_name`，造成不同实现对同一报文
+产生不同理解。
+
+采集时间使用 Unix epoch 秒而不是本地格式化时间，原因是设备和服务端可能处于不同时区，
+epoch 更适合比较新旧顺序；日志展示时再转换为人类可读时间。
+
+#### 4.1.2 采集模型为什么还需要 Adapter
+
+`NetworkStatus` 是 Linux 采集层模型，字段来自 `/proc`、`getifaddrs()` 和系统时间；
+`ConfigSnapshotRequest` 是协议层模型，字段要满足消息数量上限并携带业务 `device_id`。
+虽然当前字段相似，也不直接让采集函数返回协议模型，而是使用：
+
+```text
+Linux files/API
+  -> collectNetworkStatus()
+  -> NetworkStatus
+  -> ConfigSnapshotAdapter
+  -> ConfigSnapshotRequest
+  -> ConfigSnapshotProtocol
+  -> key=value Body
+```
+
+这样单机诊断工具可以复用 `NetworkStatus` 而不依赖设备协议；未来协议字段改名或新增版本号，
+也只需要调整 Adapter，不必修改 `/proc` 解析代码。Adapter 当前负责 device ID、epoch 时间、
+默认路由成对约束和集合数量边界，并逐项复制接口与邻居结构。
+
+邻居暂时读取 `/proc/net/arp`：ARP flags 的 `0x2` 表示地址解析完成，映射为
+`complete/incomplete`。它不能宣称等同于 netlink 的 `NUD_REACHABLE`；如果后续需要
+完整的 reachable/stale/delay/probe 状态，再把采集实现升级为 rtnetlink。
+
 ### 4.2 “TCP 已连接”不等于“设备在线”
 
 项目中有两个阶段：
@@ -387,7 +451,7 @@ status_report frame
 Stage 5 新增 `apps/device_agent/raspi_device_agent`，它和 `mock_device_agent` 的区别：
 
 - `mock_device_agent` 发送命令行指定的固定数值，主要用于服务端协议测试。
-- `raspi_device_agent` 读取真实 Linux 系统状态，可以部署到树莓派或普通 Linux 设备上。
+- `raspi_device_agent` 读取真实 Linux 系统状态和网络配置，可以部署到树莓派或普通 Linux 设备上。
 
 采集点：
 
@@ -396,6 +460,10 @@ Stage 5 新增 `apps/device_agent/raspi_device_agent`，它和 `mock_device_agen
 - 磁盘使用率使用 `statvfs("/")`，这是 POSIX/Linux 常用文件系统容量接口。
 - 温度优先读取 `/sys/class/thermal/thermal_zone0/temp`，普通虚拟机或 WSL 可能没有这个文件，所以用 `-1` 表示不可用。
 - uptime 使用 `/proc/uptime` 的第一个字段。
+- 配置快照使用独立的 `steady_clock` 调度点，避免系统时间校准导致周期提前或倒退；快照内容
+  中的采集时间仍使用 Unix epoch，便于服务端比较新旧。
+- 当前 Agent 按“发送一条请求、同步等待对应 ACK”工作，因此同一连接上不会出现心跳 ACK、
+  状态 ACK 和配置 ACK 乱序；如果未来改为异步并发发送，需要加入 request ID 做响应关联。
 
 设备端 Agent 当前直接使用 Linux socket，而不是复用服务端 muduo 网络库。原因是设备侧需求更简单：
 它只需要主动连接、发送少量周期消息、断线重连；直接 socket 更容易在树莓派上独立编译和说明。
@@ -432,8 +500,24 @@ Stage 5 新增 `apps/device_agent/raspi_device_agent`，它和 `mock_device_agen
 - `DeviceServer::handleStatusReport()`：校验注册态、设备 ID 和数值字段，成功后返回 `status_ack`。
 - `Timestamp::toString()` 使用 `localtime_r()`，减少多线程格式化时间风险。
 - `apps/device_agent/SystemStatus.*`：采集真实 Linux CPU、内存、磁盘、温度和 uptime。
-- `apps/device_agent/raspi_device_agent.cc`：设备侧连接、注册、周期心跳、状态上报和断线重连。
+- `apps/device_agent/raspi_device_agent.cc`：设备侧连接、注册、周期心跳、状态/配置上报和断线重连。
 - `DeviceProtocol::parseStatusReportRequest()`：允许 `temperature=-1`，表示设备侧没有可读温度传感器。
+- `ConfigSnapshot.h`：定义设备配置快照、接口和邻居的纯数据模型。
+- `ConfigSnapshotProtocol`：实现配置快照 Body 的严格编解码和 `config_snapshot_ack`。
+- `ConfigSnapshotProtocolTest`：覆盖完整往返、空集合、模型非法值、畸形 count/索引和 ACK。
+- `ConfigSnapshotAdapter`：把 `NetworkStatus` 逐字段转换为 `ConfigSnapshotRequest`。
+- `NetworkStatus::parseArpNeighbors()`：解析 `/proc/net/arp` 并保留 complete/incomplete 语义。
+- `DeviceSession::updateConfigSnapshot()`：在互斥锁内覆盖最新快照、记录服务端接收时间并刷新 `lastSeen`。
+- `DeviceServer::handleConfigSnapshot()`：依次校验注册态、协议字段和设备身份，成功后保存并回复 ACK。
+- `DeviceConfigSnapshotTest`：用真实回环 TCP 覆盖未注册、正常、身份不匹配和非法快照。
+- `sendConfigSnapshot()`：串联真实采集、Adapter、协议编码、长度帧发送与 ACK 身份校验。
+- `RaspiConfigSnapshotIntegrationTest.py`：实际启动 DeviceServer 与 Agent，验证真实 Linux
+  网络配置完成端到端上报，不使用手工构造快照代替设备采集。
+
+配置快照中的两个时间回答的是不同问题：`collectedAtEpochSeconds` 表示“设备何时采集”，
+来自设备系统时钟；`receivedAt` 表示“服务端何时收到”，来自 Reactor 回调的 `receiveTime`。
+网络延迟、离线重传或设备时钟漂移都会让二者不同。当前会话只保留最新一份快照，后续做
+一致性比较时应以设备采集时间判断新旧，以服务端接收时间诊断链路延迟。
 
 ## 6. 易错点和调试经验
 

@@ -56,6 +56,11 @@ private:
         const std::shared_ptr<DeviceSession> &session,
         const DeviceFields &fields,
         Timestamp receiveTime);
+    void handleConfigSnapshot(
+        const TcpConnectionPtr &connection,
+        const std::shared_ptr<DeviceSession> &session,
+        const DeviceFields &fields,
+        Timestamp receiveTime);
     std::shared_ptr<DeviceSession> findSession(
         const TcpConnectionPtr &connection) const;
     void sendError(

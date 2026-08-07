@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Callbacks.h"
+#include "ConfigSnapshot.h"
 #include "DeviceProtocol.h"
 #include "Timestamp.h"
 #include "noncopyable.h"
@@ -29,6 +30,18 @@ struct DeviceStatusSnapshot
     }
 };
 
+struct DeviceConfigSnapshotState
+{
+    bool valid;
+    ConfigSnapshotRequest snapshot;
+    Timestamp receivedAt;
+
+    DeviceConfigSnapshotState()
+        : valid(false)
+    {
+    }
+};
+
 class DeviceSession : noncopyable
 {
 public:
@@ -44,6 +57,7 @@ public:
     Timestamp connectedAt() const;
     Timestamp lastSeen() const;
     DeviceStatusSnapshot latestStatus() const;
+    DeviceConfigSnapshotState latestConfigSnapshot() const;
     bool expired(const Timestamp &now, int timeoutSeconds) const;
 
     void completeRegistration(
@@ -54,6 +68,9 @@ public:
     void updateStatus(
         const StatusReportRequest &status,
         const Timestamp &reportedAt);
+    void updateConfigSnapshot(
+        const ConfigSnapshotRequest &snapshot,
+        const Timestamp &receivedAt);
 
 private:
     // TCP 连接刚建立时只有 connection_ 和 connectedAt_ 有值。
@@ -73,4 +90,5 @@ private:
     Timestamp connectedAt_;
     Timestamp lastSeen_;
     DeviceStatusSnapshot latestStatus_;
+    DeviceConfigSnapshotState latestConfigSnapshot_;
 };
