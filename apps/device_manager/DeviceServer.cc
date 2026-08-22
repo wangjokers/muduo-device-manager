@@ -1,5 +1,6 @@
 #include "DeviceServer.h"
 
+#include "ConfigDiffEngine.h"
 #include "ConfigSnapshotProtocol.h"
 #include "DeviceProtocol.h"
 #include "DeviceSession.h"
@@ -12,7 +13,9 @@ DeviceServer::DeviceServer(
     const InetAddress &listenAddress,
     int ioThreads,
     int heartbeatTimeoutSeconds,
-    int heartbeatScanSeconds)
+    int heartbeatScanSeconds,
+    const ExpectedNetworkConfigMap &expectedConfigs,
+    bool baselineDiagnosticsEnabled)
     : loop_(loop)
     , server_(loop, listenAddress, "DeviceServer", TcpServer::kReusePort)
     , codec_(
@@ -27,6 +30,8 @@ DeviceServer::DeviceServer(
               this,
               std::placeholders::_1,
               std::placeholders::_2))
+    , baselineDiagnosticsEnabled_(baselineDiagnosticsEnabled)
+    , expectedConfigs_(expectedConfigs)
     , receivedFrames_(0)
     , rejectedFrames_(0)
     , heartbeatTimeoutSeconds_(heartbeatTimeoutSeconds)
@@ -411,6 +416,48 @@ void DeviceServer::handleConfigSnapshot(
     }
 
     session->updateConfigSnapshot(request, receiveTime);    //合法报文，更新会话的最新网络配置快照
+    if (baselineDiagnosticsEnabled_)
+    {
+        const ExpectedNetworkConfigMap::const_iterator expected =
+            expectedConfigs_.find(request.deviceId);
+        if (expected == expectedConfigs_.end())
+        {
+            LOG_ERROR(
+                "config_baseline_missing device_id=%s",
+                request.deviceId.c_str());
+        }
+        else
+        {
+            const std::vector<ConfigDifference> differences =
+                compare(expected->second, request);
+            if (differences.empty())
+            {
+                LOG_INFO(
+                    "config_consistent device_id=%s",
+                    request.deviceId.c_str());
+            }
+            else
+            {
+                LOG_ERROR(
+                    "config_drift device_id=%s differences=%zu",
+                    request.deviceId.c_str(),
+                    differences.size());
+                for (std::vector<ConfigDifference>::const_iterator it =
+                         differences.begin();
+                     it != differences.end();
+                     ++it)
+                {
+                    LOG_ERROR(
+                        "config_difference device_id=%s field=%s "
+                        "expected=%s actual=%s",
+                        request.deviceId.c_str(),
+                        it->field.c_str(),
+                        it->expected.c_str(),
+                        it->actual.c_str());
+                }
+            }
+        }
+    }
     codec_.send(        //构造config_snapshot_ack报文并发送
         connection,
         buildConfigSnapshotAck(

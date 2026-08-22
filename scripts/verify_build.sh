@@ -51,8 +51,8 @@ ctest --test-dir "$BUILD_DIR" -N \
   2>&1 | tee "$BUILD_DIR/logs/test-inventory.log"
 
 test_count="$(sed -n 's/^Total Tests: //p' "$BUILD_DIR/logs/test-inventory.log")"
-if [ "$test_count" != "11" ]; then
-  echo "Expected 11 CTest tests, found ${test_count:-unknown}." >&2
+if [ "$test_count" != "13" ]; then
+  echo "Expected 13 CTest tests, found ${test_count:-unknown}." >&2
   exit 1
 fi
 

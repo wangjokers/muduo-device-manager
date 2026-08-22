@@ -7,7 +7,8 @@
 网络配置侧目前已经能够采集 hostname、默认路由、DNS、IPv4 接口和 ARP 邻居，
 通过 `ConfigSnapshotAdapter` 转换为 `ConfigSnapshotRequest`，按配置周期编码和发送。
 服务端校验并保存最新快照、返回 `config_snapshot_ack`，Agent 会校验 ACK 类型、状态和
-设备 ID。当前已经形成内存态端到端上报闭环，但还没有持久化、配置基线或差异检测。
+设备 ID。当前已经形成内存态端到端上报闭环；服务端已能从本地目录加载并严格校验
+期望配置基线，但还没有持久化、实际快照差异检测或漂移告警。
 
 ## 协议
 
@@ -150,7 +151,5 @@ cmake --build build --target raspi_device_agent -j2
   --config-interval-ms 30000 \
   --reconnect-interval-ms 3000
 ```
+服务端已能加载期望配置基线，并对实际快照执行字段级一致性诊断；当前仍没有持久化、漂移状态机或配置下发。
 
-当前 Agent 还不是后台服务，没有 systemd 单元、TLS、鉴权、配置下发或本地缓存；服务端
-快照也只保存在内存。下一阶段优先增加期望配置基线和字段级差异检测，再考虑
-`config_update` 下发。

@@ -1,0 +1,9 @@
+device_id=raspi-001
+default_route_dev=wlan0
+default_route_via=192.168.22.26
+dns_count=1
+dns_0=192.168.22.26
+interface_count=1
+interface_0_name=wlan0
+interface_0_up=true
+interface_0_ipv4=192.168.22.100

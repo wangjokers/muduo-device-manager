@@ -14,6 +14,70 @@
 
 ## MVP 变更记录
 
+### 2026-08-21 配置差异服务端接入
+
+目标：把已完成的纯业务 `ConfigDiffEngine` 接入合法配置快照处理，在不改变 Agent、TCP
+协议、Codec 或 ACK 的前提下形成配置一致性诊断闭环。
+
+已修改：
+
+- `DeviceServer` 新增显式 `baselineDiagnosticsEnabled` 状态，由主程序现有的
+  `baselineDirectorySpecified` 传入，区分未启用基线和已启用但缺少设备配置。
+- 合法快照保存后、ACK 发送前按 `device_id` 查找期望配置；缺失基线输出
+  `config_baseline_missing`，一致时输出 `config_consistent`，漂移时输出汇总及逐字段日志。
+- 未传 `--baseline-dir` 时跳过诊断，原有快照保存、ACK 和协议行为保持不变。
+
+验证记录：`device_server` 编译成功；默认沙箱因禁止创建 socket 导致 6 项网络测试失败，
+允许正常网络系统调用后完整 13/13 CTest 通过，总耗时约 8.07 秒。使用本机真实 Linux Agent
+和现有基线完成回环验证，Agent 收到 `config_snapshot_ack`，服务端稳定输出 4 项配置漂移。
+
+边界：当前每次快照都会同步比较并重复记录相同漂移，没有状态机、日志去重、告警、持久化、
+配置下发或 Logger 重构。
+
+### 2026-08-21 配置差异纯业务引擎
+
+目标：在不接入 `DeviceServer`、不改变 Agent、协议或网络库的前提下，先建立可独立测试的
+配置一致性比较能力。
+
+已修改：
+
+- 新增 `ConfigDiffEngine`，比较默认路由、有序 DNS、基线声明接口的存在性和 UP 状态，
+  并仅在基线声明 IPv4 时比较地址；忽略实际快照中的额外接口。
+- 差异顺序固定为默认路由、DNS、接口存在/状态、IPv4；DNS 使用有序列表整体表示。
+- 新增 `config_diff_engine_test`，覆盖一致配置、各类单字段差异、可选 IPv4、额外接口和
+  多差异稳定顺序，CTest 数量断言从 12 更新为 13。
+
+验证记录：先登记测试并确认因缺少 `ConfigDiffEngine.cc` 配置失败，再实现纯业务层；目标
+编译成功，`config_diff_engine_test` 通过。本阶段按要求未运行完整 CTest。
+
+边界：差异引擎尚未接入 `DeviceServer::handleConfigSnapshot()`，运行中的服务端不会输出
+配置一致或漂移结果；没有漂移状态机、告警、持久化或日志重构。
+
+### 2026-08-16 期望网络配置基线加载第一阶段
+
+目标：在不进入差异引擎、漂移状态或 Agent/网络协议改动的前提下，为服务端建立可严格校验的
+按设备期望配置输入，为后续配置一致性比较提供稳定数据源。
+
+已修改：
+
+- 新增 `ExpectedNetworkConfig` 和 `BaselineLoader`，按文件名加载目录中的普通 `.conf`，
+  建模默认路由、DNS 和关键接口，接口 IPv4 可选。
+- 加载器拒绝目录/文件错误、非法或未知字段、越界/隐藏索引、非法 IP/布尔值、重复接口和
+  跨文件重复 `device_id`；任一文件失败时不返回部分结果。
+- `device_server` 新增可选 `--baseline-dir`，在监听前加载基线；未传参数时保持原行为。
+  `DeviceServer` 当前只保存只读基线集合，未参与 `config_snapshot` 处理或 ACK。
+- 新增 `baseline_loader_test` 和基线示例，CTest 数量断言从 11 更新为 12，并同步相关文档。
+
+验证记录：先登记测试并确认因缺少 `BaselineLoader.h` 编译失败，再实现功能；加载器 11 组
+测试通过。使用 `/tmp/muduo-baseline-fresh-w8QIWn` 完成 Debug fresh configure/build，68 个
+构建步骤成功。首次 12/12 CTest 通过；最终复跑时既有 `device_status_report_test` 曾在并发
+清理阶段偶发一次段错误，该测试不经过 BaselineLoader，随后单项连续 20 次通过，最终完整
+12/12 CTest 再次通过，总耗时约 8.05 秒。缺失目录验证返回退出码 2 和明确
+`baseline_load_failed`；有效目录在监听前输出 `baseline_loaded ... devices=1`。
+
+边界：尚未实现 `ConfigDiffEngine`、字段级差异、漂移/恢复状态、Logger 重构、基线热更新或
+实机诊断验证；Agent、TCP framing、`DeviceMessageCodec` 和网络库核心未因本功能修改。
+
 ### 2026-08-05 raspi Agent 配置快照端到端闭环
 
 目标：补齐简历中“Agent 采集网络配置并上传”的核心缺口，让真实 Linux 采集结果经过协议和

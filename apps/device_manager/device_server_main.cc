@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 
+#include "BaselineLoader.h"
 #include "DeviceServer.h"
 #include "EventLoop.h"
 #include "InetAddress.h"
@@ -17,7 +18,8 @@ void printUsage(const char *program)
         << "Usage: " << program
         << " [--host 127.0.0.1] [--port 9000] [--threads 3]"
         << " [--heartbeat-timeout-seconds 0]"
-        << " [--heartbeat-scan-seconds 1]\n";
+        << " [--heartbeat-scan-seconds 1]"
+        << " [--baseline-dir /path/to/baselines]\n";
 }
 
 bool readValue(
@@ -43,6 +45,8 @@ int main(int argc, char *argv[])
     int threads = 3;
     int heartbeatTimeoutSeconds = 0;
     int heartbeatScanSeconds = 1;
+    std::string baselineDirectory;
+    bool baselineDirectorySpecified = false;
 
     for (int i = 1; i < argc; ++i)
     {
@@ -72,6 +76,12 @@ int main(int argc, char *argv[])
             heartbeatScanSeconds =
                 static_cast<int>(::strtol(value.c_str(), nullptr, 10));
         }
+        else if (argument == "--baseline-dir" &&
+                 readValue(argc, argv, &i, &value))
+        {
+            baselineDirectory = value;
+            baselineDirectorySpecified = true;
+        }
         else
         {
             printUsage(argv[0]);
@@ -82,10 +92,30 @@ int main(int argc, char *argv[])
     if (port == 0 ||
         threads < 0 ||
         heartbeatTimeoutSeconds < 0 ||
-        heartbeatScanSeconds < 1)
+        heartbeatScanSeconds < 1 ||
+        (baselineDirectorySpecified && baselineDirectory.empty()))
     {
         printUsage(argv[0]);
         return 2;
+    }
+
+    ExpectedNetworkConfigMap expectedConfigs;
+    if (baselineDirectorySpecified)
+    {
+        std::string error;
+        if (!BaselineLoader::loadDirectory(
+                baselineDirectory,
+                &expectedConfigs,
+                &error))
+        {
+            std::cerr
+                << "baseline_load_failed baseline_dir=" << baselineDirectory
+                << " reason=" << error << std::endl;
+            return 2;
+        }
+        std::cout
+            << "baseline_loaded directory=" << baselineDirectory
+            << " devices=" << expectedConfigs.size() << std::endl;
     }
 
     ::signal(SIGPIPE, SIG_IGN);
@@ -96,7 +126,9 @@ int main(int argc, char *argv[])
         address,
         threads,
         heartbeatTimeoutSeconds,
-        heartbeatScanSeconds);
+        heartbeatScanSeconds,
+        expectedConfigs,
+        baselineDirectorySpecified);
     std::cout
         << "device_server_listening host=" << host
         << " port=" << port

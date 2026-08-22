@@ -513,6 +513,16 @@ Stage 5 新增 `apps/device_agent/raspi_device_agent`，它和 `mock_device_agen
 - `sendConfigSnapshot()`：串联真实采集、Adapter、协议编码、长度帧发送与 ACK 身份校验。
 - `RaspiConfigSnapshotIntegrationTest.py`：实际启动 DeviceServer 与 Agent，验证真实 Linux
   网络配置完成端到端上报，不使用手工构造快照代替设备采集。
+- `ExpectedNetworkConfig`：只描述需要长期保持的默认路由、DNS 和关键接口，不复制
+  hostname、采集时间或 ARP 邻居等实际快照字段。
+- `BaselineLoader`：服务端监听前按文件名加载 `.conf`，严格拒绝非法字段、重复接口和
+  重复设备 ID；任一文件失败时不向调用者返回部分结果。
+- `--baseline-dir`：未指定时保持原行为；指定后加载期望配置并启用服务端差异诊断。
+- `ConfigDiffEngine`：纯业务函数比较期望配置和实际快照，稳定输出默认路由、有序 DNS、
+  基线接口存在性/UP 状态和可选 IPv4 差异。
+- 实际快照中的额外接口不属于基线约束，不生成差异；期望接口未声明 IPv4 时也不比较地址。
+- `DeviceServer` 在保存合法快照后、发送 ACK 前同步调用差异引擎；缺少设备基线、一致和漂移
+  分别输出结构化日志。当前没有状态机，因此相同漂移会随周期快照重复记录。
 
 配置快照中的两个时间回答的是不同问题：`collectedAtEpochSeconds` 表示“设备何时采集”，
 来自设备系统时钟；`receivedAt` 表示“服务端何时收到”，来自 Reactor 回调的 `receiveTime`。

@@ -13,6 +13,7 @@
 ├── apps/
 │   ├── device_manager/
 │       ├── CMakeLists.txt
+│       ├── BaselineLoader.h/.cc
 │       ├── ConfigSnapshot.h
 │       ├── ConfigSnapshotProtocol.h/.cc
 │       ├── DeviceMessageCodec.h/.cc
@@ -20,6 +21,7 @@
 │       ├── DeviceRegistry.h/.cc
 │       ├── DeviceServer.h/.cc
 │       ├── DeviceSession.h/.cc
+│       ├── ExpectedNetworkConfig.h
 │       ├── README.md
 │       ├── device_server_main.cc
 │       ├── mock_device_agent.cc
@@ -116,6 +118,8 @@
 | `apps/device_manager/` | `mock_device_agent` | Linux socket 模拟设备 Agent |
 | `apps/device_manager/` | `device_message_codec_test` | Codec 单元测试 |
 | `apps/device_manager/` | `config_snapshot_protocol_test` | 配置快照 Body 往返与非法输入单元测试 |
+| `apps/device_manager/` | `baseline_loader_test` | 期望配置基线目录加载、严格字段校验和重复设备测试 |
+| `apps/device_manager/` | `config_diff_engine_test` | 默认路由、有序 DNS、接口状态和可选 IPv4 差异测试 |
 | `apps/device_manager/` | `device_config_snapshot_test` | 配置快照会话保存与真实 TCP 服务端处理测试 |
 | `apps/device_manager/tests` | `device_manager_integration_test` | 端到端集成测试，由 CTest 调用 Python |
 | `apps/device_agent/` | `device_agent_core` | 设备侧系统状态采集静态库 |
@@ -165,6 +169,8 @@ ctest --output-on-failure
 | `DeviceProtocol` | `apps/device_manager/DeviceProtocol.h/.cc` | Body 业务解析和响应构造；当前格式是一行一个 `key=value` |
 | `ConfigSnapshot` | `apps/device_manager/ConfigSnapshot.h` | 配置快照纯数据模型：设备、采集时间、默认路由、DNS、接口和邻居 |
 | `ConfigSnapshotProtocol` | `apps/device_manager/ConfigSnapshotProtocol.h/.cc` | `config_snapshot` Body 编解码、列表数量边界、严格字段校验和 ACK 构造 |
+| `ExpectedNetworkConfig` | `apps/device_manager/ExpectedNetworkConfig.h` | 按设备建模期望默认路由、DNS 和关键接口，接口 IPv4 可选 |
+| `BaselineLoader` | `apps/device_manager/BaselineLoader.h/.cc` | 按文件名加载 `.conf` 基线，严格校验字段并拒绝重复设备 ID |
 | `DeviceSession` | `apps/device_manager/DeviceSession.h/.cc` | 单连接设备会话；保存连接、注册态、`lastSeen`、最新状态和最新配置快照 |
 | `DeviceRegistry` | `apps/device_manager/DeviceRegistry.h/.cc` | 线程安全在线设备表：`device_id -> DeviceSession` |
 | `DeviceServer` | `apps/device_manager/DeviceServer.h/.cc` | 业务服务端；串联 Codec、Session、Registry、心跳、状态上报、配置快照和超时扫描 |
@@ -190,8 +196,10 @@ ctest --output-on-failure
 当前应用层能力边界：
 
 - 已有：设备注册、在线表、心跳/超时、状态上报，以及真实 Linux 网络配置采集、周期快照上报、服务端校验保存和 ACK 校验闭环。
+- 已有：服务端启动时可选加载、严格校验并保存按设备 ID 区分的期望网络配置基线。
+- 已有：合法快照保存后执行默认路由、有序 DNS、关键接口状态和可选 IPv4 字段级诊断。
 - 当前 Body 不是 JSON，而是 `key=value` 行格式。
-- 当前没有 `TcpClient`、持久化、HTTP API、配置下发或配置差异检测。
+- 当前没有 `TcpClient`、持久化、HTTP API、配置下发、漂移状态机或重复日志抑制。
 - `apps/device_manager/README.md` 中写有心跳和状态上报手动验证用例；CTest 覆盖状态上报主路径和错误路径。
 
 ## 4. 主程序启动流程
@@ -246,12 +254,16 @@ example/framed_echo_server.cc main()
 apps/device_manager/device_server_main.cc main(argc, argv)
   -> 解析 --host / --port / --threads
   -> 解析 --heartbeat-timeout-seconds / --heartbeat-scan-seconds
+  -> 可选解析 --baseline-dir
+       -> BaselineLoader 按文件名加载 *.conf
+       -> 任一目录、字段或重复 device_id 错误时在监听前退出
   -> signal(SIGPIPE, SIG_IGN)
   -> EventLoop loop
   -> InetAddress address(port, host)
-  -> DeviceServer server(&loop, address, threads, heartbeatTimeout, scanSeconds)
+  -> DeviceServer server(..., expectedConfigs)
        -> TcpServer server_(..., "DeviceServer", kReusePort)
        -> DeviceMessageCodec codec_(onFrame, onFrameError)
+       -> 保存诊断启用状态和只读期望配置集合
        -> setConnectionCallback(DeviceServer::onConnection)
        -> setMessageCallback(DeviceMessageCodec::onMessage)
        -> setThreadNum(ioThreads)
@@ -708,6 +720,6 @@ raspi_device_agent
 - 给 `TimerQueue` 补更完整的取消边界测试，例如跨线程取消和回调中新增定时器。
 - 引入 JSON 库后，将 `DeviceProtocol` 的 Body 解析替换为 JSON，但保留 `DeviceMessageCodec` 分帧层。
 - 增加服务端到设备端的 `config_update` 配置下发，并让 Agent 返回 `config_ack`。
-- 增加配置快照、期望配置、实配配置和字段级差异检测。
+- 在现有同步差异诊断之上增加漂移/恢复状态和重复日志抑制。
 - 继续扩展心跳和超时路径的自动化集成测试，使 README 中更多手动用例变成 CTest 覆盖。
 - 梳理网络库教学版遗留点，例如 `hasChannel` 声明未实现、`DefaultPoller` 的 poll 分支、日志线程安全等。

@@ -9,6 +9,7 @@
 #include "DeviceMessageCodec.h"
 #include "DeviceProtocol.h"
 #include "DeviceRegistry.h"
+#include "ExpectedNetworkConfig.h"
 #include "TimerId.h"
 #include "TcpServer.h"
 #include "noncopyable.h"
@@ -23,7 +24,10 @@ public:
         const InetAddress &listenAddress,
         int ioThreads,
         int heartbeatTimeoutSeconds = 0,
-        int heartbeatScanSeconds = 1);
+        int heartbeatScanSeconds = 1,
+        const ExpectedNetworkConfigMap &expectedConfigs =
+            ExpectedNetworkConfigMap(),
+        bool baselineDiagnosticsEnabled = false);
     ~DeviceServer();
 
     void start();
@@ -77,6 +81,11 @@ private:
 
     // registry_ 只保存注册成功、业务意义上在线的设备。
     DeviceRegistry registry_;
+
+    // 显式区分“未传 --baseline-dir”和“启用了 baseline 但目录为空”。
+    // 配置集合在服务启动后保持只读，多 IO 线程只进行并发查询。
+    bool baselineDiagnosticsEnabled_;
+    ExpectedNetworkConfigMap expectedConfigs_;
 
     // sessionsByConnection_ 会被多个 IO 线程的连接回调访问，需要单独加锁。
     mutable std::mutex sessionsMutex_;

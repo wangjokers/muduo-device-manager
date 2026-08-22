@@ -153,7 +153,7 @@
 ```
 
 该脚本要求 `build-dev/` 不存在或为空，使用系统 `PATH` 中的 CMake、C++
-编译器和 Ninja 完成 fresh build，并运行全部 11 项 CTest。环境、配置、编译和
+编译器和 Ninja 完成 fresh build，并运行全部 13 项 CTest。环境、配置、编译和
 测试日志写入 `build-dev/logs/`。生成的示例程序位于：
 
 ```text

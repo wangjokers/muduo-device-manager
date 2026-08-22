@@ -8,3 +8,7 @@
 /example/testserver
 /example/http_health_server
 /example/framed_echo_server
+
+# Machine-specific network baselines.
+/config/baselines/*.conf
+!/config/baselines/*.conf.example

@@ -20,7 +20,10 @@ Stage 5 在现有 muduo 风格网络库之上完成设备接入、注册、心�
 `config_snapshot` 已完成纯数据模型、Body 编解码和 ACK 格式；设备侧也已完成真实
 `NetworkStatus` 到 `ConfigSnapshotRequest` 的转换和周期发送。DeviceServer 校验并接收快照，
 `DeviceSession` 线程安全地保存最新一份快照并返回 ACK，Agent 校验 ACK。当前已经完成
-真实 Linux 设备到服务端的内存态配置快照上报闭环，但仍不包含配置下发、配置差异检测或持久化。
+真实 Linux 设备到服务端的内存态配置快照上报闭环，但仍不包含配置下发或持久化。
+服务端现可通过 `--baseline-dir` 在启动时加载按设备 ID 区分的期望网络配置基线；当前阶段
+已将纯业务 `ConfigDiffEngine` 接入快照处理链路，能输出基线缺失、配置一致和逐字段漂移结果。
+未传 `--baseline-dir` 时跳过诊断，原有保存和 ACK 行为保持不变。
 
 ## 架构与边界
 
@@ -186,6 +189,51 @@ server_time=2026/08/02 12:00:00
 4. 合法快照覆盖 `DeviceSession` 中的上一份快照，并记录服务端接收时间、刷新 `lastSeen`。
 5. 服务端返回 `config_snapshot_ack`；当前数据仅保存在内存，连接结束后不会持久化。
 
+## 期望配置基线（第一阶段）
+
+服务端可在监听端口前加载一个基线目录。目录中的普通 `.conf` 文件按文件名排序读取，
+每个文件使用严格的 `key=value` 格式并描述一台设备：
+
+```text
+device_id=raspi-001
+default_route_dev=wlan0
+default_route_via=192.168.22.26
+dns_count=1
+dns_0=192.168.22.26
+interface_count=1
+interface_0_name=wlan0
+interface_0_up=true
+interface_0_ipv4=192.168.22.100
+```
+
+`device_id`、`dns_count` 和 `interface_count` 必填；默认路由的接口和网关必须同时出现，
+接口 IPv4 可省略。DNS 最多 8 个、接口最多 64 个，加载器拒绝非法 IP、重复设备 ID、
+重复接口、未知字段、隐藏索引和非 `true/false` 的接口状态。示例见
+`config/baselines/raspi-001.conf.example`。
+
+启动时指定目录：
+
+```bash
+./build/apps/device_manager/device_server \
+  --host 0.0.0.0 \
+  --port 9000 \
+  --threads 3 \
+  --baseline-dir ./config/baselines
+```
+
+加载失败时服务端打印 `baseline_load_failed` 并在开始监听前退出。未传
+`--baseline-dir` 时行为与原来完全相同。当前基线只保存在 `DeviceServer` 内存中，
+`ConfigDiffEngine` 在合法快照保存后同步生成字段级差异；当前没有漂移/恢复状态或日志去重。
+
+诊断日志格式：
+
+```text
+config_baseline_missing device_id=raspi-002
+config_consistent device_id=raspi-001
+config_drift device_id=raspi-001 differences=2
+config_difference device_id=raspi-001 field=dns expected=[192.168.1.1] actual=[8.8.8.8]
+```
+
 ## 编译
 
 ```bash
@@ -200,6 +248,8 @@ build/apps/device_manager/device_server
 build/apps/device_manager/mock_device_agent
 build/apps/device_manager/device_message_codec_test
 build/apps/device_manager/config_snapshot_protocol_test
+build/apps/device_manager/baseline_loader_test
+build/apps/device_manager/config_diff_engine_test
 build/apps/device_manager/device_config_snapshot_test
 build/apps/device_agent/raspi_device_agent
 build/apps/device_agent/system_status_test
@@ -280,6 +330,12 @@ ctest --output-on-failure
 
 ```bash
 ./build/apps/device_manager/config_snapshot_protocol_test
+```
+
+单独运行期望配置基线加载测试：
+
+```bash
+./build/apps/device_manager/baseline_loader_test
 ```
 
 运行配置快照服务端链路测试：
@@ -485,18 +541,23 @@ final_online_devices=0
 `ctest --output-on-failure` 结果为 2/2 测试通过。这里的 10 次成功注册和
 12 个有效帧是整个集成脚本多个场景的累计值，不是并发连接规模或性能数据。
 
-当前 CTest 覆盖 Codec、TimerQueue、跨线程发送、设备超时、状态上报、系统/网络状态解析和原有集成路径。重新构建并通过后，
-测试列表会包含：
+当前 CTest 共 13 项，覆盖 Codec、配置协议、基线加载、配置差异、TimerQueue、跨线程发送、设备超时、
+状态/配置上报、系统/网络状态解析及两条端到端集成路径：
 
 ```text
 device_message_codec_test
+config_snapshot_protocol_test
+baseline_loader_test
+config_diff_engine_test
 timer_queue_test
 cross_thread_send_test
 device_server_timeout_test
 device_status_report_test
+device_config_snapshot_test
 device_manager_integration_test
 system_status_test
 network_status_test
+raspi_config_snapshot_integration_test
 ```
 
 ## 已完成
@@ -513,6 +574,9 @@ network_status_test
 - 重复设备 ID 拒绝；
 - 按连接匹配的断开清理；
 - Linux socket Mock Device Agent；
+- 启动时加载和严格校验按设备 ID 区分的期望网络配置基线；
+- 纯业务层配置差异引擎，支持默认路由、有序 DNS、接口状态和可选 IPv4 比较；
+- 合法配置快照保存后按设备 ID 执行一致性诊断并输出字段级结果；
 - Codec、TimerQueue、超时下线、状态上报、系统状态解析和端到端集成测试。
 
 ## 尚未完成
@@ -520,11 +584,11 @@ network_status_test
 - JSON Body；
 - 配置下发和 Agent 侧配置应用；
 - 配置快照与版本管理；
-- 配置差异检测和告警；
+- 漂移/恢复状态和告警；
 - 持久化、HTTP API 和前端页面；
 - 高并发或性能压测。
 
 ## 后续规划
 
-后续可实现 `config_update` 配置下发；随后增加期望配置、设备实配快照和字段级差异检测。每一步继续保持
-业务协议与网络库核心解耦，并为新增状态迁移补充可重复测试。
+下一阶段可在现有诊断结果之上实现漂移/恢复状态和重复日志抑制；后续才考虑
+`config_update` 配置下发。每一步继续保持业务协议与网络库核心解耦，并为新增状态迁移补充可重复测试。

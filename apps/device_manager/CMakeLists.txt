@@ -1,4 +1,6 @@
 set(DEVICE_MANAGER_SOURCES
+    BaselineLoader.cc
+    ConfigDiffEngine.cc
     ConfigSnapshotProtocol.cc
     DeviceMessageCodec.cc
     DeviceProtocol.cc
@@ -45,6 +47,40 @@ target_compile_options(config_snapshot_protocol_test PRIVATE -Wall -Wextra)
 add_test(
     NAME config_snapshot_protocol_test
     COMMAND config_snapshot_protocol_test
+)
+
+add_executable(
+    baseline_loader_test
+    tests/BaselineLoaderTest.cc
+)
+target_link_libraries(
+    baseline_loader_test
+    device_manager_core
+    muduo_core
+    ${LIBS}
+)
+target_compile_options(baseline_loader_test PRIVATE -Wall -Wextra)
+
+add_test(
+    NAME baseline_loader_test
+    COMMAND baseline_loader_test
+)
+
+add_executable(
+    config_diff_engine_test
+    tests/ConfigDiffEngineTest.cc
+)
+target_link_libraries(
+    config_diff_engine_test
+    device_manager_core
+    muduo_core
+    ${LIBS}
+)
+target_compile_options(config_diff_engine_test PRIVATE -Wall -Wextra)
+
+add_test(
+    NAME config_diff_engine_test
+    COMMAND config_diff_engine_test
 )
 
 add_executable(timer_queue_test tests/TimerQueueTest.cc)
