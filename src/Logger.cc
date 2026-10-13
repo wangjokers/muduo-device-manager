@@ -10,17 +10,11 @@ Logger &Logger::instance()
     return logger;
 }
 
-// 设置日志级别
-void Logger::setLogLevel(int level)
-{
-    logLevel_ = level;
-}
-
 // 写日志 [级别信息] time : msg
-void Logger::log(std::string msg)
+void Logger::log(LogLevel level, const std::string &msg)
 {
     std::string pre = "";
-    switch (logLevel_)
+    switch (level)
     {
     case INFO:
         pre = "[INFO]";
@@ -39,5 +33,6 @@ void Logger::log(std::string msg)
     }
 
     // 打印时间和msg
+    std::lock_guard<std::mutex> lock(outputMutex_);
     std::cout << pre + Timestamp::now().toString() << " : " << msg << std::endl;
 }

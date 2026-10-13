@@ -1,5 +1,51 @@
 # AGENT.md
 
+## 2026-10-13 HTTP 管理说明与提交准备
+
+- 核对已有 ManagementHttp、ManagementState、Web 资源及集成测试；未新增生产功能。
+- 新增 `docs/management-http.md`，说明本机 HTTP 入口、TCP 上报链路、运行命令、诊断演示和能力边界。
+- 新增 `docs/github-submission.md`，列出依赖完整的建议提交分组，排除构建产物及练习目录；未暂存、提交或推送。
+- 修正根 README、Agent 和 Manager README 的过时能力描述。
+- 此前同会话基于当前源码完成独立 Debug 构建，16/16 CTest 与 15/15 Python 工具测试通过；
+  初始 socket 沙箱限制在允许本机 socket 后复测通过。未运行 Playwright 浏览器测试，未补测树莓派 HTTP 页面或容量。
+
+## 2026-09-18 架构与容量闭环
+
+- 用户明确要求基于当前源码做 100/500/1000/2000/5000 连接阶梯，heartbeat/status 各 1 秒，每档至少 60 秒；本次授权覆盖旧记录中的“不重复 500 压测”限制。保留用户原有修改，未改生产实现。
+- 新增 `scripts/run_capacity_test.py`，复用 baseline 的 ACK/日志/清理核验，增加每线程 CPU（含 5 秒窗口）、缺页、上下文切换、服务端端口 ESTABLISHED/TCP 队列、主机 CPU 和错误日志。每档判断后再升档，只清理自己启动的进程。
+- fresh Release 目录 `build-capacity-20260918`；15/15 Python 工具测试、16/16 CTest 通过。首次工具测试遭沙箱 socket 限制，保留记录，允许本机 socket 后通过。
+- 100/500/1000/2000 档完整通过；2000 档约 3999.95 请求/s、ACK p99 2.317 ms。末尾 3 条 ACK 跨出统计窗口，总 ACK 完整、零漏发。
+- 5000 档完整稳态 60 秒，所有连接注册/保持/正常关闭、所有已发请求 ACK 和服务端收帧一致；但单线程 Python CPU 101.91%、调度 p99 974 ms、ACK p99 515 ms，未维持目标 10000 请求/s（实得 8665.97）。不声称服务端极限为 2000 或 5000。
+- 工具 `missed_deadlines=76826` 为事件计数，窗口末尾 break 未枚举所有剩余计划；本次计划 600000，实际稳态调度发送 522497，精确少发 77503，窗口内 ACK 519958。报告区分少发、窗口外 ACK 和服务端丢包。
+- 报告 `docs/capacity-architecture-2026-09-18.md` 包含真实函数链、对象/锁、12 类容量约束、完整指标与面试回答；汇总 `docs/performance-results/2026-09-18-capacity.json`，原始采样/日志/源码快照/构建测试证据在新 build 目录。
+
+## 2026-09-14 树莓派真实设备验证（进行中）
+
+- 用户已在树莓派 ARM64 本机构建 Agent，两个采集测试通过；PC 使用补测验证的 Release 服务端。
+- 新数据目录 build-raspi-e2e-pc-20260914-1524；独立 device_id=raspi-e2e-001，按用户真实 wlan0/路由/DNS 创建基线。PC 已监听 0.0.0.0:9000，PID/启动 tick 与命令均已保存，真实设备于 15:26:38 注册，初步观察到心跳/状态/配置上报和 config_consistent；PC 原始日志已核对真实设备持续约 30 分 7 秒，778 帧与成功业务事件一致，停止后在线清空；完整 Agent 日志已导入：778 个成功 ACK 与 PC 逐类型事件及收帧数一致；扩大读取范围确认原服务端仍存活，断开后较晚 fd=16（无初始 fd 样本）。DNS 差异测试服务端侧通过：4 次快照均仅报告预期 DNS 差异，45 帧无拒绝，断开后在线清空。已重启并加载正确基线，等待新快照验证 config_consistent；网络/重启恢复验证仍待完成。
+- 不改树莓派真实网络、不重复 500 连接压测。Agent 有重试循环但无应用层 ACK 超时，不能把重试间隔描述为故障恢复时限。阶段证据见 docs/raspi-e2e-2026-09-14.md。
+
+## 2026-09-13 PC 性能补测
+
+- Logger 移除共享调用级别，改为 `log(LogLevel, const std::string&)`；互斥锁保护整条同步输出，保留 INFO 和逐条 flush，不引入异步日志。新增 8 线程 16000 条完整性/级别测试。
+- 复用 baseline runner，新增 `--soak-seconds` 同进程多轮模式；按轮切分日志并对累计帧数取差，始终对照首次 fd 基线，保存 PID 和进程启动 tick。
+- 首次持续测试第 19 轮遇到压测端退出时 /proc/fd 权限竞态；保留失败，sample 仅在 wait 确认子进程退出后跳过，活进程权限错误仍失败；工具新增两项回归，最终 B 重新运行完整 30 分钟，不拼接旧时长。
+- 新目录 `build-perf-20260913`，历史文件不覆盖，用户原工作区修改保留。完整结果见 `docs/performance-supplement-2026-09-13.md`。
+- 压力停止阈值：任一核验失败/漏发即停；稳态 generator CPU >=90%、server CPU >=350% 或任一 RSS >=512 MiB 即停。这是本机测试保护阈值，不是容量定义。
+
+- 最终验证：14/14 CTest、15/15 工具测试通过；原 500 连接基线通过。60 s 频率档 5/1 s 通过，0.5 s 实测 1999.967 请求/s、漏发 1 次，按零漏发规则停止，0.2 s 未执行，不是容量极限。
+- 最终同一 server 持续 1827.898 s，50 轮 × 500 设备，353713 请求=ACK，逐轮在线清空、fd 16→516→16；关闭后 RSS 6600→6752 KiB，不声称无内存泄漏。原始数据、命令、失败尝试与源码快照在新 build 目录，完整 JSON 在 docs/performance-results/2026-09-13.json。
+
+## 2026-09-05 最小观测与多设备负载工具
+
+- `scripts/load_devices.py` 复用原 Python 集成测试的分帧/注册，asyncio 限速建连、周期负载、ACK 校验和 RTT；不修改生产协议。
+- `scripts/run_performance_baseline.py` 逐档运行独立 server、读取 `/proc` 和日志、核对收发，失败停止升档；只操作自己创建的进程。
+- `scripts/test_load_devices.py` 覆盖工具正常生命周期及错误 ACK、长度、超时。
+- 原测试临时目录遵循 TMPDIR，CTest 指向当前 build/test-tmp，避免本任务写出仓库。
+- 结果及边界见 `docs/performance-baseline.md`；源码学习见 `docs/performance-learning.md`。数字以本轮执行结果为准，不引用旧日志；不能将模拟客户端描述为真实设备接入。
+- 本轮 fresh Release 验证：原有 11 个单元测试 + 2 个集成测试、新工具 13 个契约测试通过；10/50/100/200/500 阶梯各 30 s 全部通过，500 档稳态 200 请求/s，仅为给定负载而非吞吐极限。原始 build 记录与 `docs/performance-results/2026-09-05.json` 保留失败尝试和最终结果。
+- 日志解析不可依赖最后一行在线数或前缀边界：多 Reactor 会出现状态快照输出乱序和时间戳交错。必须继续核对 ACK、收帧、逐类型事件、成功移除及 fd 回收，不能为升档忽略不一致。
+
 ## 协作约定
 
 - `AGENT.md` 是本项目面向 Codex 的项目级全局规则文档，地位类似 `CLAUDE.md`。

@@ -6,6 +6,7 @@
 
 #include "BaselineLoader.h"
 #include "DeviceServer.h"
+#include "ManagementHttp.h"
 #include "EventLoop.h"
 #include "InetAddress.h"
 
@@ -19,7 +20,7 @@ void printUsage(const char *program)
         << " [--host 127.0.0.1] [--port 9000] [--threads 3]"
         << " [--heartbeat-timeout-seconds 0]"
         << " [--heartbeat-scan-seconds 1]"
-        << " [--baseline-dir /path/to/baselines]\n";
+        << " [--baseline-dir /path/to/baselines] [--web-port 8080]\n";
 }
 
 bool readValue(
@@ -43,6 +44,7 @@ int main(int argc, char *argv[])
     std::string host = "127.0.0.1";
     uint16_t port = 9000;
     int threads = 3;
+    uint16_t webPort = 0;
     int heartbeatTimeoutSeconds = 0;
     int heartbeatScanSeconds = 1;
     std::string baselineDirectory;
@@ -59,6 +61,14 @@ int main(int argc, char *argv[])
         else if (argument == "--port" && readValue(argc, argv, &i, &value))
         {
             port = static_cast<uint16_t>(::strtoul(value.c_str(), nullptr, 10));
+        }
+        else if (argument == "--web-port" && readValue(argc, argv, &i, &value))
+        {
+            if (value.empty() || value.size()>5 || value.find_first_not_of("0123456789")!=std::string::npos ||
+                ::strtoul(value.c_str(),nullptr,10)<1 || ::strtoul(value.c_str(),nullptr,10)>65535) {
+                printUsage(argv[0]); return 2;
+            }
+            webPort=static_cast<uint16_t>(::strtoul(value.c_str(),nullptr,10));
         }
         else if (argument == "--threads" && readValue(argc, argv, &i, &value))
         {
@@ -89,7 +99,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (port == 0 ||
+    if (port == 0 || (webPort != 0 && webPort == port) ||
         threads < 0 ||
         heartbeatTimeoutSeconds < 0 ||
         heartbeatScanSeconds < 1 ||
@@ -136,6 +146,12 @@ int main(int argc, char *argv[])
         << " heartbeat_timeout_seconds=" << heartbeatTimeoutSeconds
         << " heartbeat_scan_seconds=" << heartbeatScanSeconds
         << std::endl;
+    std::unique_ptr<ManagementHttp> web;
+    if (webPort) {
+        web.reset(new ManagementHttp(&loop, webPort, server.managementState()));
+        web->start();
+        std::cout << "management_listening url=http://127.0.0.1:" << webPort << std::endl;
+    }
     server.start();
     loop.loop();
     return 0;

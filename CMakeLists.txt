@@ -21,3 +21,8 @@ add_subdirectory(src)
 add_subdirectory(example)
 add_subdirectory(apps/device_manager)
 add_subdirectory(apps/device_agent)
+
+add_executable(logger_concurrency_test tests/LoggerConcurrencyTest.cc)
+target_link_libraries(logger_concurrency_test muduo_core ${LIBS})
+add_test(NAME logger_concurrency_test COMMAND logger_concurrency_test)
+set_tests_properties(logger_concurrency_test PROPERTIES TIMEOUT 20)

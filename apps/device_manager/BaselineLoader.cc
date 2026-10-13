@@ -199,7 +199,7 @@ bool parseBaselineFields(
         {
             return false;
         }
-        if (!isValidIpAddress(dns))
+        if (!BaselineLoader::validateDns(std::vector<std::string>(1, dns), error))
         {
             setError(error, "invalid_baseline_dns:" + field);
             return false;
@@ -423,5 +423,19 @@ bool BaselineLoader::loadDirectory(
     }
 
     *configs = loaded;
+    return true;
+}
+
+bool BaselineLoader::validateDns(const std::vector<std::string> &dns, std::string *error) {
+    if (dns.size() > ExpectedNetworkConfig::kMaxDnsServers) {
+        if (error) *error="DNS 列表最多允许 8 项";
+        return false;
+    }
+    for (size_t i=0;i<dns.size();++i) {
+        if (dns[i].find('\0') != std::string::npos || !isValidIpAddress(dns[i])) {
+            if (error) *error="DNS 第 " + std::to_string(i+1) + " 项必须是合法 IPv4 或 IPv6 地址";
+            return false;
+        }
+    }
     return true;
 }

@@ -61,7 +61,7 @@ void Socket::shutdownWrite()
 void Socket::setTcpNoDelay(bool on)
 {
     // TCP_NODELAY 用于禁用 Nagle 算法。
-    // Nagle 算法用于减少网络上传输的小数据包数量。
+    // Nagle 算法用于减少网络上传输的小数据包数量。启动时，它会将小数据包缓冲起来，直到收到确认或积累到一定大小后再发送。
     // 将 TCP_NODELAY 设置为 1 可以禁用该算法，允许小数据包立即发送。
     int optval = on ? 1 : 0;
     ::setsockopt(sockfd_, IPPROTO_TCP, TCP_NODELAY, &optval, sizeof(optval));

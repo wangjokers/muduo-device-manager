@@ -29,9 +29,9 @@ DeviceServer::DeviceServer(
               &DeviceServer::onFrameError,
               this,
               std::placeholders::_1,
-              std::placeholders::_2))
+              std::placeholders::_2))//创建 codec_ 时，告诉 Codec：解析出完整真实调用on frame，不完整真实调用on frame error。
     , baselineDiagnosticsEnabled_(baselineDiagnosticsEnabled)
-    , expectedConfigs_(expectedConfigs)
+    , management_(expectedConfigs)
     , receivedFrames_(0)
     , rejectedFrames_(0)
     , heartbeatTimeoutSeconds_(heartbeatTimeoutSeconds)
@@ -112,6 +112,8 @@ void DeviceServer::onConnection(const TcpConnectionPtr &connection)
         // 未完成注册的连接不在 Registry 中，无需删除。
         // Registry::remove 还会核对 connection，避免误删同 ID 的其他连接。
         deviceId = session->deviceId();
+        // Publish offline before freeing the ID for a new registration.
+        management_.disconnected(deviceId, connection->name());
         removed = registry_.remove(deviceId, connection);
     }
 
@@ -266,6 +268,8 @@ void DeviceServer::handleRegister(
         return;
     }
 
+    management_.registered(request.deviceId, connection->name());
+
     // 注册成功后再读取在线数，并把结果放进 ACK，便于 Agent 和日志观察。
     const size_t onlineDevices = registry_.size();
     codec_.send(
@@ -289,7 +293,7 @@ void DeviceServer::handleHeartbeat(
     const DeviceFields &fields,
     Timestamp receiveTime)
 {
-    if (!session->registered())
+    if (!session->registered())//1. 未注册的连接不允许发送 heartbeat，2. 只有注册成功的设备才会在 Registry 中，才能被管理和监控。
     {
         rejectedFrames_.fetch_add(1);
         sendError(
@@ -301,14 +305,14 @@ void DeviceServer::handleHeartbeat(
 
     HeartbeatRequest request;
     std::string error;
-    if (!parseHeartbeatRequest(fields, &request, &error))
+    if (!parseHeartbeatRequest(fields, &request, &error))//2. 解析 heartbeat 请求
     {
         rejectedFrames_.fetch_add(1);
         sendError(connection, "invalid_heartbeat", error);
         return;
     }
 
-    if (request.deviceId != session->deviceId())
+    if (request.deviceId != session->deviceId())//3. 设备 ID 一致性检验，防止恶意或误操作的设备冒充其他设备发送 heartbeat。
     {
         rejectedFrames_.fetch_add(1);
         sendError(
@@ -318,8 +322,9 @@ void DeviceServer::handleHeartbeat(
         return;
     }
 
-    session->updateLastSeen(receiveTime);
-    codec_.send(
+    session->updateLastSeen(receiveTime);//4. 更新会话的最后活跃时间戳，表示设备仍然在线。
+    management_.heartbeat(request.deviceId, connection->name(), receiveTime);//5. 通知管理状态，记录设备的心跳信息，便于监控和统计。
+    codec_.send(//6. 构造 heartbeat_ack 报文并发送给设备，确认收到心跳。
         connection,
         buildHeartbeatAck(request.deviceId, Timestamp::now().toString()));
     LOG_INFO(
@@ -365,6 +370,7 @@ void DeviceServer::handleStatusReport(
     }
 
     session->updateStatus(request, receiveTime);
+    management_.status(request.deviceId, connection->name(), session->latestStatus());
     codec_.send(
         connection,
         buildStatusAck(request.deviceId, Timestamp::now().toString()));
@@ -416,11 +422,11 @@ void DeviceServer::handleConfigSnapshot(
     }
 
     session->updateConfigSnapshot(request, receiveTime);    //合法报文，更新会话的最新网络配置快照
+    const ConfigDiagnosis diagnosis = management_.config(
+        request.deviceId, connection->name(), session->latestConfigSnapshot());
     if (baselineDiagnosticsEnabled_)
     {
-        const ExpectedNetworkConfigMap::const_iterator expected =
-            expectedConfigs_.find(request.deviceId);
-        if (expected == expectedConfigs_.end())
+        if (!diagnosis.hasBaseline)
         {
             LOG_ERROR(
                 "config_baseline_missing device_id=%s",
@@ -429,7 +435,7 @@ void DeviceServer::handleConfigSnapshot(
         else
         {
             const std::vector<ConfigDifference> differences =
-                compare(expected->second, request);
+                diagnosis.differences;
             if (differences.empty())
             {
                 LOG_INFO(

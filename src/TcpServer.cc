@@ -76,9 +76,9 @@ void TcpServer::newConnection(int sockfd, const InetAddress &peerAddr)
              name_.c_str(), connName.c_str(), peerAddr.toIpPort().c_str());
     
     // 通过sockfd获取其绑定的本机的ip地址和端口信息
-    sockaddr_in local;
-    ::memset(&local, 0, sizeof(local));
-    socklen_t addrlen = sizeof(local);
+    sockaddr_in local;//用于存储本地的ip地址和端口信息
+    ::memset(&local, 0, sizeof(local));//初始化local结构体为0，清空
+    socklen_t addrlen = sizeof(local);//告诉getsockname函数local结构体的大小
     if(::getsockname(sockfd, (sockaddr *)&local, &addrlen) < 0)
     {
         LOG_ERROR("sockets::getLocalAddr");

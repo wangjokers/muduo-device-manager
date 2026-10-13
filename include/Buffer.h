@@ -43,8 +43,8 @@ public:
     }
 
     // 把onMessage函数上报的Buffer数据 转成string类型的数据返回
-    std::string retrieveAllAsString() { return retrieveAsString(readableBytes()); }
-    std::string retrieveAsString(size_t len)
+    std::string retrieveAllAsString() { return retrieveAsString(readableBytes()); }//获取
+    std::string retrieveAsString(size_t len)    //获取缓冲区中的长度为len的数据，并以string来返回
     {
         std::string result(peek(), len);
         retrieve(len); // 上面一句把缓冲区中可读的数据已经读取出来 这里肯定要对缓冲区进行复位操作
@@ -52,7 +52,7 @@ public:
     }
 
     // buffer_.size - writerIndex_
-    void ensureWritableBytes(size_t len)
+    void ensureWritableBytes(size_t len)    //打算向缓冲区写入长度为len的数据之前，先判断是否能不能装得下，要不然就动态扩容。
     {
         if (writableBytes() < len)
         {

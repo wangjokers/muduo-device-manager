@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>设备管理台 · Device Console</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head>
+<body><header><div class="brand">D<span> / </span>DEVICE CONSOLE</div><div class="local">本机管理 · 内存态</div></header>
+<main><div class="intro"><div><div class="eyebrow">EDGE DEVICE MANAGEMENT</div><h1>设备运行，一目了然。</h1><p>真实采集 · 在线状态 · 配置一致性诊断</p></div><div id="connection" role="status">正在连接管理服务…</div></div>
+<div id="error" class="error" role="alert" hidden></div>
+<div class="stats"><article><span>当前在线</span><strong id="online">—</strong></article><article><span>保留的离线设备</span><strong id="offline">—</strong></article><article><span>存在配置差异</span><strong id="drift">—</strong></article><article><span>刷新周期</span><strong>2 <small>秒</small></strong></article></div>
+<div class="workspace"><aside class="panel"><div class="section-title"><h2>设备列表</h2><span id="count">0 台</span></div><label for="search">按设备 ID 搜索</label><input id="search" type="search" placeholder="输入设备 ID" autocomplete="off"><div id="devices" class="device-list"></div><p class="footnote">离线记录最多保留 1,000 条，超过后淘汰最早离线的记录。服务重启后清空。</p></aside>
+<section id="detail" class="panel"><div class="empty">等待设备接入。Agent 注册后会自动出现在这里。</div></section></div>
+<footer>采集与设备通信使用已有 TCP 协议；此管理台通过 HTTP 读取服务端业务数据。</footer></main></body></html>

@@ -6,6 +6,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "ManagementState.h"
 #include "DeviceMessageCodec.h"
 #include "DeviceProtocol.h"
 #include "DeviceRegistry.h"
@@ -31,6 +32,7 @@ public:
     ~DeviceServer();
 
     void start();
+    ManagementState &managementState() { return management_; }
 
 private:
     // 这是"所有 TCP 连接的会话表"，键使用 TcpConnection 的唯一 name。
@@ -76,16 +78,16 @@ private:
     void checkHeartbeatTimeouts();
 
     EventLoop *loop_;
-    TcpServer server_;
-    DeviceMessageCodec codec_;
+    TcpServer server_;//网络库提供的服务器
+    DeviceMessageCodec codec_;//我写的协议拆帧器
 
     // registry_ 只保存注册成功、业务意义上在线的设备。
     DeviceRegistry registry_;
 
     // 显式区分“未传 --baseline-dir”和“启用了 baseline 但目录为空”。
-    // 配置集合在服务启动后保持只读，多 IO 线程只进行并发查询。
+    // 基线与展示快照由 ManagementState 的互斥锁统一保护。
     bool baselineDiagnosticsEnabled_;
-    ExpectedNetworkConfigMap expectedConfigs_;
+    ManagementState management_;
 
     // sessionsByConnection_ 会被多个 IO 线程的连接回调访问，需要单独加锁。
     mutable std::mutex sessionsMutex_;

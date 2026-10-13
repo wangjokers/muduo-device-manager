@@ -56,4 +56,6 @@ if(PYTHON3_EXECUTABLE)
         raspi_config_snapshot_integration_test
         PROPERTIES TIMEOUT 15
     )
+    set_tests_properties(raspi_config_snapshot_integration_test PROPERTIES
+        ENVIRONMENT "TMPDIR=${CMAKE_BINARY_DIR}/test-tmp")
 endif()

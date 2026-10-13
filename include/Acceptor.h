@@ -27,8 +27,8 @@ private:
     void handleRead();//处理新用户的连接事件
 
     EventLoop *loop_; // Acceptor用的就是用户定义的那个baseLoop 也称作mainLoop
-    Socket acceptSocket_;//专门用于接收新连接的socket
-    Channel acceptChannel_;//专门用于监听新连接的channel
+    Socket acceptSocket_;//专门用于接收新连接的socket，服务器监听套接字的文件描述符
+    Channel acceptChannel_;//专门用于监听新连接的channel，封装了accept和感兴趣的事件，以及事件对应的处理函数。
     NewConnectionCallback NewConnectionCallback_;//新连接的回调函数
     bool listenning_;//是否在监听
 };

@@ -218,14 +218,14 @@ void EventLoop::removeChannel(Channel *channel)
 
 void EventLoop::doPendingFunctors()
 {
-    std::vector<Functor> functors;
+    std::vector<Functor> functors;//这一次任务要执行的回调函数列表
     callingPendingFunctors_ = true;
 
     {
         std::unique_lock<std::mutex> lock(mutex_);
         functors.swap(pendingFunctors_); // 交换的方式减少了锁的临界区范围 提升效率 同时避免了死锁 如果执行functor()在临界区内 且functor()中调用queueInLoop()就会产生死锁
     }
-
+    //      已经释放锁，再执行任务
     for (const Functor &functor : functors)
     {
         functor(); // 执行当前loop需要执行的回调操作

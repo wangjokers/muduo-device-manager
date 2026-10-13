@@ -372,10 +372,10 @@ bool sendStatusReport(
 
 bool sendConfigSnapshot(int socketFd, const AgentOptions &options)
 {
-    const NetworkStatus networkStatus = collectNetworkStatus();
-
-    ConfigSnapshotRequest snapshot;
-    std::string error;
+    const NetworkStatus networkStatus = collectNetworkStatus();//1.采集树莓派当前的网络状态，保存在network status这个对象里面。
+        //2.把采集到的数据转换成上报快照
+    ConfigSnapshotRequest snapshot; //保存配置快照
+    std::string error;              //保存错误信息
     if (!convertNetworkStatusToConfigSnapshot(
             options.deviceId,
             networkStatus,
@@ -386,7 +386,7 @@ bool sendConfigSnapshot(int socketFd, const AgentOptions &options)
                   << error << "\n";
         return false;
     }
-
+    //3.把配置快照对象转换成上报请求的body字符串
     std::string body;
     if (!buildConfigSnapshotRequest(snapshot, &body, &error))
     {
@@ -394,7 +394,7 @@ bool sendConfigSnapshot(int socketFd, const AgentOptions &options)
                   << error << "\n";
         return false;
     }
-
+    /*4.发送信息，并解析服务端回复把body作为请求发送出去，并把收到的内容解析到fields中*/
     DeviceFields fields;
     if (!requestAndParse(socketFd, body, &fields))
     {
@@ -402,7 +402,7 @@ bool sendConfigSnapshot(int socketFd, const AgentOptions &options)
                   << "reason=no_response\n";
         return false;
     }
-
+    /*5.确认服务端是否接受了这次快照的上报*/
     if (fields["type"] != "config_snapshot_ack" ||
         fields["status"] != "ok" ||
         fields["device_id"] != options.deviceId)
@@ -416,7 +416,7 @@ bool sendConfigSnapshot(int socketFd, const AgentOptions &options)
         std::cerr << "\n";
         return false;
     }
-
+    /*6打印成功后的信息*/
     std::cout << "agent config_snapshot_ok device_id=" << options.deviceId
               << " hostname=" << snapshot.hostname
               << " default_route_dev="

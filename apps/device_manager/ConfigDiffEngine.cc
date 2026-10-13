@@ -71,7 +71,7 @@ std::vector<ConfigDifference> compare(
 {
     std::vector<ConfigDifference> differences;
 
-    if (expected.defaultRouteDev != actual.defaultRouteDev)
+    if (expected.defaultRouteDev != actual.defaultRouteDev)// 记录：网关不一致、预期值、实际值
     {
         appendDifference(
             &differences,

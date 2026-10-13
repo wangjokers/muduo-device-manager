@@ -110,11 +110,12 @@ void EPollPoller::removeChannel(Channel *channel)
 }
 
 // 填写活跃的连接
+//把epoll返回的发生事件的channel填充到activeChannels中，返回给EventLoop
 void EPollPoller::fillActiveChannels(int numEvents, ChannelList *activeChannels) const
 {
     for (int i = 0; i < numEvents; ++i)
     {
-        Channel *channel = static_cast<Channel *>(events_[i].data.ptr);
+        Channel *channel = static_cast<Channel *>(events_[i].data.ptr);//静态类型转换，把void*类型的data.ptr转换为Channel*类型
         channel->set_revents(events_[i].events);
         activeChannels->push_back(channel); // EventLoop就拿到了它的Poller给它返回的所有发生事件的channel列表了
     }
@@ -124,7 +125,7 @@ void EPollPoller::fillActiveChannels(int numEvents, ChannelList *activeChannels)
 void EPollPoller::update(int operation, Channel *channel)
 {
     epoll_event event;
-    ::memset(&event, 0, sizeof(event));
+    ::memset(&event, 0, sizeof(event));//把这块已经存在的内存，全部字节设置成 0。
 
     int fd = channel->fd();
 

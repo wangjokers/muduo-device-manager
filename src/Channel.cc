@@ -5,7 +5,7 @@
 #include "Logger.h"
 
 const int Channel::kNoneEvent = 0; //空事件
-const int Channel::kReadEvent = EPOLLIN | EPOLLPRI; //读事件
+const int Channel::kReadEvent = EPOLLIN | EPOLLPRI; //读事件，普通读和紧急读
 const int Channel::kWriteEvent = EPOLLOUT; //写事件
 
 // EventLoop: ChannelList Poller
@@ -30,10 +30,10 @@ Channel::~Channel()
  * 此处用tie去解决TcpConnection和Channel的生命周期时长问题，从而保证了Channel对象能够在
  * TcpConnection销毁前销毁。
  **/
-void Channel::tie(const std::shared_ptr<void> &obj)
+void Channel::tie(const std::shared_ptr<void> &obj)//外部传入一个TcpConnection的智能指针，转弱指针存入tie_中
 {
     tie_ = obj;
-    tied_ = true;
+    tied_ = true;   // 标记当前channel已经绑定了一个TcpConnection对象
 }
 //update 和remove => EpollPoller 更新channel在poller中的状态
 /**
@@ -53,7 +53,7 @@ void Channel::remove()
 
 void Channel::handleEvent(Timestamp receiveTime)
 {
-    if (tied_)
+    if (tied_)//当前 Channel 有没有和某个 TcpConnection 绑定？
     {
         std::shared_ptr<void> guard = tie_.lock();
         if (guard)
@@ -73,7 +73,7 @@ void Channel::handleEventWithGuard(Timestamp receiveTime)
     LOG_INFO("channel handleEvent revents:%d\n", revents_);
     // 关闭
     if ((revents_ & EPOLLHUP) && !(revents_ & EPOLLIN)) // 当TcpConnection对应Channel 通过shutdown 关闭写端 epoll触发EPOLLHUP
-    {
+    {//EPOLLHUP 表示 fd 出现 hang up，需要进入连接关闭处理。
         if (closeCallback_)
         {
             closeCallback_();

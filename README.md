@@ -153,7 +153,7 @@
 ```
 
 该脚本要求 `build-dev/` 不存在或为空，使用系统 `PATH` 中的 CMake、C++
-编译器和 Ninja 完成 fresh build，并运行全部 13 项 CTest。环境、配置、编译和
+编译器和 Ninja 完成 fresh build，并运行全部 16 项 CTest。环境、配置、编译和
 测试日志写入 `build-dev/logs/`。生成的示例程序位于：
 
 ```text
@@ -226,6 +226,21 @@ PY
 ## 设备管理应用
 
 `apps/device_manager/` 基于现有网络库实现了“边缘设备状态采集与配置一致性平台”
-Stage 1，包括长度字段协议、设备注册、在线设备表、重复 ID 拒绝、断开清理和
-Mock Device Agent。构建、运行、测试结果和当前边界见
+当前包括长度字段协议、设备注册、心跳及超时清理、Linux 状态和配置快照上报、
+配置基线诊断，以及可选的本机 HTTP 管理页面。构建、运行、测试结果和当前边界见
 [`apps/device_manager/README.md`](apps/device_manager/README.md)。
+
+HTTP 页面、API、演示步骤和能力边界见 [HTTP 管理与演示](docs/management-http.md)。
+当前工作区的提交分组和排除项见 [GitHub 提交清单](docs/github-submission.md)。
+
+多设备模拟负载工具及复现步骤见 [压力测试基线](docs/performance-baseline.md)，
+源码调用链、指标口径和练习见 [本轮学习材料](docs/performance-learning.md)。
+工具复用现有长度字段协议，不改变生产 Agent 或服务端业务路径。
+
+2026-09-13 本机频率阶梯、同进程持续运行和 Logger 正确性补测见 [性能补测](docs/performance-supplement-2026-09-13.md)。
+
+2026-09-18 当前源码的网络调用链、共享状态、容量约束及 100→500→1000→2000→5000
+连接阶梯见 [架构与容量验证](docs/capacity-architecture-2026-09-18.md)。每设备 heartbeat/status
+各 1 秒，每档 60 秒；完整负载验证到 2000 个模拟设备。5000 档全部连接成功，但发包端单核
+饱和、少发和延迟恶化，不能称为服务端容量极限。复现使用 `scripts/run_capacity_test.py`，
+详细口径及原始结果索引见报告。

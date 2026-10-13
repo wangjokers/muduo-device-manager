@@ -12,7 +12,7 @@ void setError(std::string *error, const std::string &message)
 }
 
 } // namespace
-
+/*检查设备ID、主机名、采集时间等数据是否合法，然后转换为配置快照 */
 bool convertNetworkStatusToConfigSnapshot(
     const std::string &deviceId,
     const NetworkStatus &status,
@@ -83,6 +83,6 @@ bool convertNetworkStatusToConfigSnapshot(
         converted.neighbors.push_back(destination);
     }
 
-    *snapshot = converted;
+    *snapshot = converted;//把转换后的数据赋值给 ，给调用者提供配置快照对象
     return true;
 }

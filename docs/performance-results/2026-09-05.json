@@ -1,0 +1,1817 @@
+{
+  "final_tool_test_run": {
+    "command": "python3 -B scripts/test_load_devices.py -v",
+    "exit_code": 0,
+    "tests_passed": 13,
+    "elapsed_seconds_reported_by_unittest": 0.505
+  },
+  "baseline": {
+    "environment": {
+      "timestamp_utc": "2026-09-05T03:18:07.176826+00:00",
+      "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+      "cpu_count": 12,
+      "affinity_cpu_count": 12,
+      "cpu_model": "AMD Ryzen 5 4600H with Radeon Graphics",
+      "memory_total": "MemTotal:        7805592 kB",
+      "nofile_limits": [
+        1048576,
+        1048576
+      ],
+      "clock_ticks_per_second": 100,
+      "sample_interval_seconds": 0.25,
+      "cpu_percent_basis": "one logical CPU = 100%",
+      "options": {
+        "server": "build-perf-20260905/apps/device_manager/device_server",
+        "output_dir": "build-perf-20260905/ladder-final",
+        "steps": "10,50,100,200,500",
+        "duration": 30,
+        "connect_rate": 100,
+        "heartbeat_interval": 5,
+        "status_interval": 5,
+        "port": 19490,
+        "threads": 3
+      },
+      "artifact_sha256": {
+        "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server": "bdf7c9fc9973917bde7a38fb92c4be9a87737a08a3333eeb3d1fcfb1860f77b9",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py": "65ac8bcb949b04062f5921c93cbaaa4959c0437ed4a644124f4a6b00641301a5",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/run_performance_baseline.py": "3c7adfe495a596659f88e9431835b6e2a3c959a7c3070361742d800f26d05edc"
+      },
+      "git_head": "94c2a239aa0cd144ee7a6864199ae37db9e3329c",
+      "git_status": " M AGENT.md\n M README.md\n M apps/device_agent/CMakeLists.txt\n M apps/device_manager/CMakeLists.txt\n M apps/device_manager/tests/BaselineLoaderTest.cc\n M src/Acceptor.cc\n M src/Channel.cc\n M src/EPollPoller.cc\n?? docs/performance-baseline.md\n?? docs/performance-learning.md\n?? \"docs/\\351\\241\\271\\347\\233\\256\\351\\230\\266\\346\\256\\265\\345\\260\\217\\347\\273\\223-2026-08-04.docx\"\n?? \"docs/\\351\\241\\271\\347\\233\\256\\351\\230\\266\\346\\256\\265\\345\\260\\217\\347\\273\\223-2026-08-04.md\"\n?? scripts/load_devices.py\n?? scripts/run_performance_baseline.py\n?? scripts/test_load_devices.py\n"
+    },
+    "results": [
+      {
+        "clients": 10,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "10",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "30.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/10/load.json"
+        ],
+        "stable": true,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 10,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 30,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/10/load.json"
+          },
+          "requested_clients": 10,
+          "connected": 10,
+          "registered": 10,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 10,
+          "sent_messages": 140,
+          "acked_messages": 140,
+          "protocol_errors": 0,
+          "tx_application_bytes": 15230,
+          "rx_application_bytes": 13021,
+          "missed_deadlines": 0,
+          "peak_active": 10,
+          "steady_start_live_registered": 10,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 10,
+            "config_snapshot": 10,
+            "heartbeat": 60,
+            "status_report": 60
+          },
+          "acked_by_type": {
+            "register": 10,
+            "config_snapshot": 10,
+            "heartbeat": 60,
+            "status_report": 60
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 60,
+            "status_report": 60
+          },
+          "steady_messages": 120,
+          "steady_msg_per_second": 4,
+          "steady_start": 3371.496351973,
+          "steady_end": 3401.496351973,
+          "elapsed_seconds": 30.118666121000388,
+          "ack_rtt_ms": {
+            "count": 120,
+            "max": 0.8937000002333662,
+            "p50": 0.5090899999231624,
+            "p95": 0.7637339999746473,
+            "p99": 0.8611250000285509
+          },
+          "scheduling_lag_ms": {
+            "count": 120,
+            "max": 2.6595499998620653,
+            "p50": 1.5239150002344104,
+            "p95": 2.2698249999848485,
+            "p99": 2.625732000069547
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 11,
+          "connections_down": 11,
+          "registered": 10,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 140,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 10,
+          "final_online_from_events": 0,
+          "registry_removals": 10,
+          "unique_registry_removals": 10,
+          "observed_empty_on_registered_close": true,
+          "last_logged_online": 0,
+          "by_type": {
+            "register": 10,
+            "heartbeat": 60,
+            "status_report": 60,
+            "config_snapshot": 10
+          }
+        },
+        "server_baseline": {
+          "time": 3371.256928112,
+          "cpu_seconds": 0,
+          "rss_kib": 4396,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3401.620208415,
+          "cpu_seconds": 0.05,
+          "rss_kib": 4576,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 120,
+          "sampled_seconds": 29.86010175499996,
+          "cpu_mean_percent": 0.10046851228488066,
+          "cpu_peak_percent": 7.956883715932368,
+          "rss_peak_kib": 4576,
+          "fd_peak": 26,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 120,
+          "sampled_seconds": 29.85983481500034,
+          "cpu_mean_percent": 0.167449017416808,
+          "cpu_peak_percent": 7.9804305159716,
+          "rss_peak_kib": 23656,
+          "fd_peak": 17,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 67496,
+        "steady_log_bytes_per_second": 1461.3395984051588,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      },
+      {
+        "clients": 50,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "50",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "30.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/50/load.json"
+        ],
+        "stable": true,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 50,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 30,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/50/load.json"
+          },
+          "requested_clients": 50,
+          "connected": 50,
+          "registered": 50,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 50,
+          "sent_messages": 700,
+          "acked_messages": 700,
+          "protocol_errors": 0,
+          "tx_application_bytes": 76150,
+          "rx_application_bytes": 65141,
+          "missed_deadlines": 0,
+          "peak_active": 50,
+          "steady_start_live_registered": 50,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 50,
+            "config_snapshot": 50,
+            "heartbeat": 300,
+            "status_report": 300
+          },
+          "acked_by_type": {
+            "register": 50,
+            "config_snapshot": 50,
+            "heartbeat": 300,
+            "status_report": 300
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 300,
+            "status_report": 300
+          },
+          "steady_messages": 600,
+          "steady_msg_per_second": 20,
+          "steady_start": 3402.847279779,
+          "steady_end": 3432.847279779,
+          "elapsed_seconds": 30.58606475700026,
+          "ack_rtt_ms": {
+            "count": 600,
+            "max": 1.4304840001386765,
+            "p50": 0.4731959998025559,
+            "p95": 0.8667390002301545,
+            "p99": 1.1681020000651188
+          },
+          "scheduling_lag_ms": {
+            "count": 600,
+            "max": 4.201624999950582,
+            "p50": 1.4608619999307848,
+            "p95": 2.8158169998278026,
+            "p99": 3.405922999718314
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 51,
+          "connections_down": 51,
+          "registered": 50,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 700,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 50,
+          "final_online_from_events": 0,
+          "registry_removals": 50,
+          "unique_registry_removals": 50,
+          "observed_empty_on_registered_close": true,
+          "last_logged_online": 0,
+          "by_type": {
+            "register": 50,
+            "heartbeat": 300,
+            "status_report": 300,
+            "config_snapshot": 50
+          }
+        },
+        "server_baseline": {
+          "time": 3402.185654979,
+          "cpu_seconds": 0,
+          "rss_kib": 4424,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3432.959384,
+          "cpu_seconds": 0.21,
+          "rss_kib": 4768,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 119,
+          "sampled_seconds": 29.76633919799997,
+          "cpu_mean_percent": 0.5711149055622617,
+          "cpu_peak_percent": 3.9858647683376285,
+          "rss_peak_kib": 4768,
+          "fd_peak": 66,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 119,
+          "sampled_seconds": 29.7662128879997,
+          "cpu_mean_percent": 0.8734735620493378,
+          "cpu_peak_percent": 7.952529000445138,
+          "rss_peak_kib": 24004,
+          "fd_peak": 57,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 313122,
+        "steady_log_bytes_per_second": 6755.686101878426,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      },
+      {
+        "clients": 100,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "100",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "30.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/100/load.json"
+        ],
+        "stable": true,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 100,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 30,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/100/load.json"
+          },
+          "requested_clients": 100,
+          "connected": 100,
+          "registered": 100,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 100,
+          "sent_messages": 1400,
+          "acked_messages": 1400,
+          "protocol_errors": 0,
+          "tx_application_bytes": 152300,
+          "rx_application_bytes": 130292,
+          "missed_deadlines": 0,
+          "peak_active": 100,
+          "steady_start_live_registered": 100,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 100,
+            "config_snapshot": 100,
+            "heartbeat": 600,
+            "status_report": 600
+          },
+          "acked_by_type": {
+            "register": 100,
+            "config_snapshot": 100,
+            "heartbeat": 600,
+            "status_report": 600
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 600,
+            "status_report": 600
+          },
+          "steady_messages": 1200,
+          "steady_msg_per_second": 40,
+          "steady_start": 3434.753618672,
+          "steady_end": 3464.753618672,
+          "elapsed_seconds": 31.15402476899999,
+          "ack_rtt_ms": {
+            "count": 1200,
+            "max": 1.5601560003233317,
+            "p50": 0.40167799988921615,
+            "p95": 0.7748330003778392,
+            "p99": 0.9269209999729355
+          },
+          "scheduling_lag_ms": {
+            "count": 1200,
+            "max": 3.476926000075764,
+            "p50": 1.140754000061861,
+            "p95": 2.1834849999322614,
+            "p99": 2.7694420000443642
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 101,
+          "connections_down": 101,
+          "registered": 100,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 1400,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 100,
+          "final_online_from_events": 0,
+          "registry_removals": 100,
+          "unique_registry_removals": 100,
+          "observed_empty_on_registered_close": true,
+          "last_logged_online": 0,
+          "by_type": {
+            "register": 100,
+            "heartbeat": 600,
+            "status_report": 600,
+            "config_snapshot": 100
+          }
+        },
+        "server_baseline": {
+          "time": 3433.534614442,
+          "cpu_seconds": 0,
+          "rss_kib": 4432,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3464.994161762,
+          "cpu_seconds": 0.39,
+          "rss_kib": 4980,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 120,
+          "sampled_seconds": 29.950921974000266,
+          "cpu_mean_percent": 0.9348627072083516,
+          "cpu_peak_percent": 7.963033432854514,
+          "rss_peak_kib": 4976,
+          "fd_peak": 116,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 120,
+          "sampled_seconds": 29.951333240999702,
+          "cpu_mean_percent": 1.569212282532477,
+          "cpu_peak_percent": 7.960575694663769,
+          "rss_peak_kib": 24432,
+          "fd_peak": 107,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 620000,
+        "steady_log_bytes_per_second": 13342.792040678865,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      },
+      {
+        "clients": 200,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "200",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "30.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/200/load.json"
+        ],
+        "stable": true,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 200,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 30,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/200/load.json"
+          },
+          "requested_clients": 200,
+          "connected": 200,
+          "registered": 200,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 200,
+          "sent_messages": 2800,
+          "acked_messages": 2800,
+          "protocol_errors": 0,
+          "tx_application_bytes": 304600,
+          "rx_application_bytes": 260692,
+          "missed_deadlines": 0,
+          "peak_active": 200,
+          "steady_start_live_registered": 200,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 200,
+            "config_snapshot": 200,
+            "heartbeat": 1200,
+            "status_report": 1200
+          },
+          "acked_by_type": {
+            "register": 200,
+            "config_snapshot": 200,
+            "heartbeat": 1200,
+            "status_report": 1200
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 1200,
+            "status_report": 1200
+          },
+          "steady_messages": 2400,
+          "steady_msg_per_second": 80,
+          "steady_start": 3467.989944753,
+          "steady_end": 3497.989944753,
+          "elapsed_seconds": 32.345986778000224,
+          "ack_rtt_ms": {
+            "count": 2400,
+            "max": 1.6566799999964132,
+            "p50": 0.4425309998623561,
+            "p95": 0.8077660004346399,
+            "p99": 0.9860579998530739
+          },
+          "scheduling_lag_ms": {
+            "count": 2400,
+            "max": 3.31123599971761,
+            "p50": 1.178985000024113,
+            "p95": 2.0149749998381594,
+            "p99": 2.3296310000660014
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 201,
+          "connections_down": 201,
+          "registered": 200,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 2800,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 200,
+          "final_online_from_events": 0,
+          "registry_removals": 200,
+          "unique_registry_removals": 200,
+          "observed_empty_on_registered_close": true,
+          "last_logged_online": 0,
+          "by_type": {
+            "register": 200,
+            "heartbeat": 1200,
+            "status_report": 1200,
+            "config_snapshot": 200
+          }
+        },
+        "server_baseline": {
+          "time": 3465.584364608,
+          "cpu_seconds": 0,
+          "rss_kib": 4376,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3498.143628496,
+          "cpu_seconds": 0.79,
+          "rss_kib": 5348,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 119,
+          "sampled_seconds": 29.790243956999802,
+          "cpu_mean_percent": 1.9469461238289645,
+          "cpu_peak_percent": 7.929795899233424,
+          "rss_peak_kib": 5348,
+          "fd_peak": 216,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 119,
+          "sampled_seconds": 29.78997257500032,
+          "cpu_mean_percent": 3.3232658993140727,
+          "cpu_peak_percent": 7.954614722973223,
+          "rss_peak_kib": 25096,
+          "fd_peak": 207,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 1236647,
+        "steady_log_bytes_per_second": 26552.72333998227,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      },
+      {
+        "clients": 500,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "500",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "30.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/500/load.json"
+        ],
+        "stable": true,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 500,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 30,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder-final/500/load.json"
+          },
+          "requested_clients": 500,
+          "connected": 500,
+          "registered": 500,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 500,
+          "sent_messages": 7067,
+          "acked_messages": 7067,
+          "protocol_errors": 0,
+          "tx_application_bytes": 764783,
+          "rx_application_bytes": 658257,
+          "missed_deadlines": 0,
+          "peak_active": 500,
+          "steady_start_live_registered": 500,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 500,
+            "config_snapshot": 500,
+            "heartbeat": 3067,
+            "status_report": 3000
+          },
+          "acked_by_type": {
+            "register": 500,
+            "config_snapshot": 500,
+            "heartbeat": 3067,
+            "status_report": 3000
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 3000,
+            "status_report": 3000
+          },
+          "steady_messages": 6000,
+          "steady_msg_per_second": 200,
+          "steady_start": 3504.598708064,
+          "steady_end": 3534.598708064,
+          "elapsed_seconds": 35.787559988999874,
+          "ack_rtt_ms": {
+            "count": 6000,
+            "max": 3.9343039998129825,
+            "p50": 0.4473880003388331,
+            "p95": 0.8272959998976148,
+            "p99": 1.0091960002682754
+          },
+          "scheduling_lag_ms": {
+            "count": 6000,
+            "max": 5.868847999863647,
+            "p50": 1.520268999684049,
+            "p95": 2.6462559999345103,
+            "p99": 3.0235999997785257
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 501,
+          "connections_down": 501,
+          "registered": 500,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 7067,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 500,
+          "final_online_from_events": 0,
+          "registry_removals": 500,
+          "unique_registry_removals": 500,
+          "observed_empty_on_registered_close": true,
+          "last_logged_online": 0,
+          "by_type": {
+            "register": 500,
+            "heartbeat": 3067,
+            "status_report": 3000,
+            "config_snapshot": 500
+          }
+        },
+        "server_baseline": {
+          "time": 3498.763992543,
+          "cpu_seconds": 0,
+          "rss_kib": 4348,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3534.726268208,
+          "cpu_seconds": 2.07,
+          "rss_kib": 6544,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 118,
+          "sampled_seconds": 29.651296153000203,
+          "cpu_mean_percent": 4.957624760869893,
+          "cpu_peak_percent": 11.849190096598772,
+          "rss_peak_kib": 6536,
+          "fd_peak": 516,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 118,
+          "sampled_seconds": 29.651245067000218,
+          "cpu_mean_percent": 8.532525343482844,
+          "cpu_peak_percent": 15.826387066118746,
+          "rss_peak_kib": 27908,
+          "fd_peak": 507,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 3118641,
+        "steady_log_bytes_per_second": 66342.56793322551,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      }
+    ]
+  },
+  "final_smoke": {
+    "clients": 2,
+    "server_command": [
+      "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19490",
+      "--threads",
+      "3",
+      "--heartbeat-timeout-seconds",
+      "30",
+      "--heartbeat-scan-seconds",
+      "1"
+    ],
+    "generator_command": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+      "--clients",
+      "2",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19490",
+      "--connect-rate",
+      "100",
+      "--heartbeat-interval",
+      "0.2",
+      "--status-interval",
+      "0.2",
+      "--duration",
+      "2.0",
+      "--output",
+      "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/smoke-log-parser/2/load.json"
+    ],
+    "stable": true,
+    "checks": {
+      "generator_exit_ok": true,
+      "server_alive": true,
+      "all_live_at_steady_start": true,
+      "server_registered_all": true,
+      "frames_reconciled": true,
+      "types_reconciled": true,
+      "no_rejected_frames": true,
+      "no_invalid_lengths": true,
+      "no_heartbeat_timeouts": true,
+      "all_connections_closed": true,
+      "registry_empty": true,
+      "fd_restored": true,
+      "samples_available": true
+    },
+    "load": {
+      "options": {
+        "clients": 2,
+        "connect_rate": 100,
+        "heartbeat_interval": 0.2,
+        "status_interval": 0.2,
+        "duration": 2,
+        "host": "127.0.0.1",
+        "port": 19490,
+        "ack_timeout": 5,
+        "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/smoke-log-parser/2/load.json"
+      },
+      "requested_clients": 2,
+      "connected": 2,
+      "registered": 2,
+      "register_failed": 0,
+      "connect_failed": 0,
+      "disconnected_unexpectedly": 0,
+      "normal_disconnects": 2,
+      "sent_messages": 44,
+      "acked_messages": 44,
+      "protocol_errors": 0,
+      "tx_application_bytes": 4550,
+      "rx_application_bytes": 4100,
+      "missed_deadlines": 0,
+      "peak_active": 2,
+      "steady_start_live_registered": 2,
+      "server_rejections": 0,
+      "sent_by_type": {
+        "register": 2,
+        "config_snapshot": 2,
+        "heartbeat": 20,
+        "status_report": 20
+      },
+      "acked_by_type": {
+        "register": 2,
+        "config_snapshot": 2,
+        "heartbeat": 20,
+        "status_report": 20
+      },
+      "steady_acked_by_type": {
+        "heartbeat": 20,
+        "status_report": 20
+      },
+      "steady_messages": 40,
+      "steady_msg_per_second": 20,
+      "steady_start": 3319.330418702,
+      "steady_end": 3321.330418702,
+      "elapsed_seconds": 2.0242077200000494,
+      "ack_rtt_ms": {
+        "count": 40,
+        "max": 2.2103860001152498,
+        "p50": 0.5141040001035435,
+        "p95": 0.768456000059814,
+        "p99": 2.2103860001152498
+      },
+      "scheduling_lag_ms": {
+        "count": 40,
+        "max": 3.235618999951839,
+        "p50": 0.9323910003331548,
+        "p95": 1.8857210002352076,
+        "p99": 3.235618999951839
+      },
+      "errors": []
+    },
+    "server_events": {
+      "connections_up": 3,
+      "connections_down": 3,
+      "registered": 2,
+      "duplicate_registration_rejected": 0,
+      "received_frames": 44,
+      "rejected_frames": 0,
+      "heartbeat_timeouts": 0,
+      "invalid_frame_lengths": 0,
+      "online_peak": 2,
+      "final_online_from_events": 0,
+      "registry_removals": 2,
+      "unique_registry_removals": 2,
+      "observed_empty_on_registered_close": true,
+      "last_logged_online": 0,
+      "by_type": {
+        "register": 2,
+        "heartbeat": 20,
+        "status_report": 20,
+        "config_snapshot": 2
+      }
+    },
+    "server_baseline": {
+      "time": 3319.190262088,
+      "cpu_seconds": 0,
+      "rss_kib": 4428,
+      "threads": 4,
+      "fd": 16
+    },
+    "server_after_disconnect": {
+      "time": 3321.449110505,
+      "cpu_seconds": 0,
+      "rss_kib": 4568,
+      "threads": 4,
+      "fd": 16
+    },
+    "server_steady": {
+      "sample_count": 8,
+      "sampled_seconds": 1.755807343000015,
+      "cpu_mean_percent": 0,
+      "cpu_peak_percent": 0,
+      "rss_peak_kib": 4568,
+      "fd_peak": 18,
+      "threads_peak": 4
+    },
+    "generator_steady": {
+      "sample_count": 8,
+      "sampled_seconds": 1.755877142999907,
+      "cpu_mean_percent": 1.1390318553740102,
+      "cpu_peak_percent": 3.9896305194066666,
+      "rss_peak_kib": 23536,
+      "fd_peak": 9,
+      "threads_peak": 1
+    },
+    "log_growth_bytes": 18386,
+    "steady_log_bytes_per_second": 6538.291262719664,
+    "readiness_connections": 1,
+    "server_exit_after_cleanup": -15
+  },
+  "final_sanity": {
+    "clients": 10,
+    "server_command": [
+      "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19490",
+      "--threads",
+      "3",
+      "--heartbeat-timeout-seconds",
+      "30",
+      "--heartbeat-scan-seconds",
+      "1"
+    ],
+    "generator_command": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+      "--clients",
+      "10",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19490",
+      "--connect-rate",
+      "100",
+      "--heartbeat-interval",
+      "5",
+      "--status-interval",
+      "5",
+      "--duration",
+      "10.0",
+      "--output",
+      "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/sanity-log-parser/10/load.json"
+    ],
+    "stable": true,
+    "checks": {
+      "generator_exit_ok": true,
+      "server_alive": true,
+      "all_live_at_steady_start": true,
+      "server_registered_all": true,
+      "frames_reconciled": true,
+      "types_reconciled": true,
+      "no_rejected_frames": true,
+      "no_invalid_lengths": true,
+      "no_heartbeat_timeouts": true,
+      "all_connections_closed": true,
+      "registry_empty": true,
+      "fd_restored": true,
+      "samples_available": true
+    },
+    "load": {
+      "options": {
+        "clients": 10,
+        "connect_rate": 100,
+        "heartbeat_interval": 5,
+        "status_interval": 5,
+        "duration": 10,
+        "host": "127.0.0.1",
+        "port": 19490,
+        "ack_timeout": 5,
+        "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/sanity-log-parser/10/load.json"
+      },
+      "requested_clients": 10,
+      "connected": 10,
+      "registered": 10,
+      "register_failed": 0,
+      "connect_failed": 0,
+      "disconnected_unexpectedly": 0,
+      "normal_disconnects": 10,
+      "sent_messages": 60,
+      "acked_messages": 60,
+      "protocol_errors": 0,
+      "tx_application_bytes": 7710,
+      "rx_application_bytes": 5541,
+      "missed_deadlines": 0,
+      "peak_active": 10,
+      "steady_start_live_registered": 10,
+      "server_rejections": 0,
+      "sent_by_type": {
+        "register": 10,
+        "config_snapshot": 10,
+        "heartbeat": 20,
+        "status_report": 20
+      },
+      "acked_by_type": {
+        "register": 10,
+        "config_snapshot": 10,
+        "heartbeat": 20,
+        "status_report": 20
+      },
+      "steady_acked_by_type": {
+        "heartbeat": 20,
+        "status_report": 20
+      },
+      "steady_messages": 40,
+      "steady_msg_per_second": 4,
+      "steady_start": 3322.272586537,
+      "steady_end": 3332.272586537,
+      "elapsed_seconds": 10.116296558999693,
+      "ack_rtt_ms": {
+        "count": 40,
+        "max": 0.8953990000009071,
+        "p50": 0.4478710002331354,
+        "p95": 0.6929880000825506,
+        "p99": 0.8953990000009071
+      },
+      "scheduling_lag_ms": {
+        "count": 40,
+        "max": 11.08283500025209,
+        "p50": 1.8308580001757946,
+        "p95": 10.291702000358782,
+        "p99": 11.08283500025209
+      },
+      "errors": []
+    },
+    "server_events": {
+      "connections_up": 11,
+      "connections_down": 11,
+      "registered": 10,
+      "duplicate_registration_rejected": 0,
+      "received_frames": 60,
+      "rejected_frames": 0,
+      "heartbeat_timeouts": 0,
+      "invalid_frame_lengths": 0,
+      "online_peak": 10,
+      "final_online_from_events": 0,
+      "registry_removals": 10,
+      "unique_registry_removals": 10,
+      "observed_empty_on_registered_close": true,
+      "last_logged_online": 0,
+      "by_type": {
+        "register": 10,
+        "heartbeat": 20,
+        "status_report": 20,
+        "config_snapshot": 10
+      }
+    },
+    "server_baseline": {
+      "time": 3322.078014525,
+      "cpu_seconds": 0,
+      "rss_kib": 4404,
+      "threads": 4,
+      "fd": 16
+    },
+    "server_after_disconnect": {
+      "time": 3332.397826556,
+      "cpu_seconds": 0.02,
+      "rss_kib": 4612,
+      "threads": 4,
+      "fd": 16
+    },
+    "server_steady": {
+      "sample_count": 40,
+      "sampled_seconds": 9.817592276000141,
+      "cpu_mean_percent": 0.1018579680116251,
+      "cpu_peak_percent": 3.9895338568809744,
+      "rss_peak_kib": 4612,
+      "fd_peak": 26,
+      "threads_peak": 4
+    },
+    "generator_steady": {
+      "sample_count": 40,
+      "sampled_seconds": 9.81755441400037,
+      "cpu_mean_percent": 0.10185836083311606,
+      "cpu_peak_percent": 3.9892292087938555,
+      "rss_peak_kib": 23648,
+      "fd_peak": 17,
+      "threads_peak": 1
+    },
+    "log_growth_bytes": 38017,
+    "steady_log_bytes_per_second": 1437.008486693826,
+    "readiness_connections": 1,
+    "server_exit_after_cleanup": -15
+  },
+  "excluded_attempts": [
+    {
+      "reason": "Float endpoint false missed deadline; retained, not used in baseline",
+      "result": {
+        "clients": 2,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "2",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "0.2",
+          "--status-interval",
+          "0.2",
+          "--duration",
+          "2.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/smoke/2/load.json"
+        ],
+        "stable": false,
+        "checks": {
+          "generator_exit_ok": false,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 2,
+            "connect_rate": 100,
+            "heartbeat_interval": 0.2,
+            "status_interval": 0.2,
+            "duration": 2,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/smoke/2/load.json"
+          },
+          "requested_clients": 2,
+          "connected": 2,
+          "registered": 2,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 2,
+          "sent_messages": 44,
+          "acked_messages": 44,
+          "protocol_errors": 0,
+          "tx_application_bytes": 4550,
+          "rx_application_bytes": 4100,
+          "missed_deadlines": 1,
+          "peak_active": 2,
+          "steady_start_live_registered": 2,
+          "sent_by_type": {
+            "register": 2,
+            "config_snapshot": 2,
+            "heartbeat": 20,
+            "status_report": 20
+          },
+          "acked_by_type": {
+            "register": 2,
+            "config_snapshot": 2,
+            "heartbeat": 20,
+            "status_report": 20
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 20,
+            "status_report": 20
+          },
+          "steady_messages": 40,
+          "steady_msg_per_second": 20,
+          "steady_start": 2358.861606963,
+          "steady_end": 2360.861606963,
+          "elapsed_seconds": 2.0258345699999154,
+          "ack_rtt_ms": {
+            "count": 40,
+            "max": 0.7541479999417788,
+            "p50": 0.4350639997028338,
+            "p95": 0.7066930002110894,
+            "p99": 0.7541479999417788
+          },
+          "scheduling_lag_ms": {
+            "count": 40,
+            "max": 3.9342030013358453,
+            "p50": 1.1214370001653151,
+            "p95": 2.7910260014323285,
+            "p99": 3.9342030013358453
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 3,
+          "connections_down": 3,
+          "registered": 2,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 44,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 2,
+          "final_online": 0,
+          "by_type": {
+            "register": 2,
+            "heartbeat": 20,
+            "status_report": 20,
+            "config_snapshot": 2
+          }
+        },
+        "server_baseline": {
+          "time": 2358.754629956,
+          "cpu_seconds": 0,
+          "rss_kib": 4400,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 2361.016805892,
+          "cpu_seconds": 0.01,
+          "rss_kib": 4568,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 8,
+          "sampled_seconds": 1.757659934000003,
+          "cpu_mean_percent": 0.5689382688062106,
+          "cpu_peak_percent": 3.9852334824972164,
+          "rss_peak_kib": 4568,
+          "fd_peak": 18,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 8,
+          "sampled_seconds": 1.7576403920002122,
+          "cpu_mean_percent": 0.5689445944411812,
+          "cpu_peak_percent": 3.989273863834666,
+          "rss_peak_kib": 23604,
+          "fd_peak": 9,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 18550,
+        "steady_log_bytes_per_second": 6904.754331519844,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      }
+    },
+    {
+      "reason": "Out-of-order last log was wrongly treated as final state; retained",
+      "result": {
+        "clients": 10,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "10",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "10.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/sanity-final/10/load.json"
+        ],
+        "stable": false,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": true,
+          "registry_empty": false,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 10,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 10,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/sanity-final/10/load.json"
+          },
+          "requested_clients": 10,
+          "connected": 10,
+          "registered": 10,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 10,
+          "sent_messages": 60,
+          "acked_messages": 60,
+          "protocol_errors": 0,
+          "tx_application_bytes": 7710,
+          "rx_application_bytes": 5541,
+          "missed_deadlines": 0,
+          "peak_active": 10,
+          "steady_start_live_registered": 10,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 10,
+            "config_snapshot": 10,
+            "heartbeat": 20,
+            "status_report": 20
+          },
+          "acked_by_type": {
+            "register": 10,
+            "config_snapshot": 10,
+            "heartbeat": 20,
+            "status_report": 20
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 20,
+            "status_report": 20
+          },
+          "steady_messages": 40,
+          "steady_msg_per_second": 4,
+          "steady_start": 3052.399847295,
+          "steady_end": 3062.399847295,
+          "elapsed_seconds": 10.116274308999891,
+          "ack_rtt_ms": {
+            "count": 40,
+            "max": 0.9872129999166646,
+            "p50": 0.44505599998956313,
+            "p95": 0.8977579996098939,
+            "p99": 0.9872129999166646
+          },
+          "scheduling_lag_ms": {
+            "count": 40,
+            "max": 4.643973999918671,
+            "p50": 1.6853149995768035,
+            "p95": 4.026944999623083,
+            "p99": 4.643973999918671
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 11,
+          "connections_down": 11,
+          "registered": 10,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 60,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 10,
+          "final_online": 2,
+          "by_type": {
+            "register": 10,
+            "heartbeat": 20,
+            "status_report": 20,
+            "config_snapshot": 10
+          }
+        },
+        "server_baseline": {
+          "time": 3052.206494707,
+          "cpu_seconds": 0,
+          "rss_kib": 4360,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3062.546144729,
+          "cpu_seconds": 0.02,
+          "rss_kib": 4568,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 40,
+          "sampled_seconds": 9.835970936000194,
+          "cpu_mean_percent": 0.10166764486258749,
+          "cpu_peak_percent": 3.979071199632928,
+          "rss_peak_kib": 4568,
+          "fd_peak": 26,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 40,
+          "sampled_seconds": 9.836043605999748,
+          "cpu_mean_percent": 0.20333378745698616,
+          "cpu_peak_percent": 3.9883625960826077,
+          "rss_peak_kib": 23600,
+          "fd_peak": 17,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 38391,
+        "steady_log_bytes_per_second": 1434.3157731953247,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      }
+    },
+    {
+      "reason": "Interleaved timestamp broke event word boundary; retained, full staircase rerun",
+      "result": {
+        "clients": 50,
+        "server_command": [
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/apps/device_manager/device_server",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--threads",
+          "3",
+          "--heartbeat-timeout-seconds",
+          "30",
+          "--heartbeat-scan-seconds",
+          "1"
+        ],
+        "generator_command": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+          "--clients",
+          "50",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19490",
+          "--connect-rate",
+          "100",
+          "--heartbeat-interval",
+          "5",
+          "--status-interval",
+          "5",
+          "--duration",
+          "30.0",
+          "--output",
+          "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder/50/load.json"
+        ],
+        "stable": false,
+        "checks": {
+          "generator_exit_ok": true,
+          "server_alive": true,
+          "all_live_at_steady_start": true,
+          "server_registered_all": true,
+          "frames_reconciled": true,
+          "types_reconciled": true,
+          "no_rejected_frames": true,
+          "no_invalid_lengths": true,
+          "no_heartbeat_timeouts": true,
+          "all_connections_closed": false,
+          "registry_empty": true,
+          "fd_restored": true,
+          "samples_available": true
+        },
+        "load": {
+          "options": {
+            "clients": 50,
+            "connect_rate": 100,
+            "heartbeat_interval": 5,
+            "status_interval": 5,
+            "duration": 30,
+            "host": "127.0.0.1",
+            "port": 19490,
+            "ack_timeout": 5,
+            "output": "/home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905/ladder/50/load.json"
+          },
+          "requested_clients": 50,
+          "connected": 50,
+          "registered": 50,
+          "register_failed": 0,
+          "connect_failed": 0,
+          "disconnected_unexpectedly": 0,
+          "normal_disconnects": 50,
+          "sent_messages": 700,
+          "acked_messages": 700,
+          "protocol_errors": 0,
+          "tx_application_bytes": 76150,
+          "rx_application_bytes": 65141,
+          "missed_deadlines": 0,
+          "peak_active": 50,
+          "steady_start_live_registered": 50,
+          "server_rejections": 0,
+          "sent_by_type": {
+            "register": 50,
+            "config_snapshot": 50,
+            "heartbeat": 300,
+            "status_report": 300
+          },
+          "acked_by_type": {
+            "register": 50,
+            "config_snapshot": 50,
+            "heartbeat": 300,
+            "status_report": 300
+          },
+          "steady_acked_by_type": {
+            "heartbeat": 300,
+            "status_report": 300
+          },
+          "steady_messages": 600,
+          "steady_msg_per_second": 20,
+          "steady_start": 3217.673885269,
+          "steady_end": 3247.673885269,
+          "elapsed_seconds": 30.585346628000025,
+          "ack_rtt_ms": {
+            "count": 600,
+            "max": 1.877401000001555,
+            "p50": 0.40689999968890334,
+            "p95": 0.8437009996669076,
+            "p99": 1.1743019999812532
+          },
+          "scheduling_lag_ms": {
+            "count": 600,
+            "max": 3.016849000232469,
+            "p50": 1.2518390003606328,
+            "p95": 2.074829999855865,
+            "p99": 2.572507999957452
+          },
+          "errors": []
+        },
+        "server_events": {
+          "connections_up": 51,
+          "connections_down": 50,
+          "registered": 50,
+          "duplicate_registration_rejected": 0,
+          "received_frames": 700,
+          "rejected_frames": 0,
+          "heartbeat_timeouts": 0,
+          "invalid_frame_lengths": 0,
+          "online_peak": 50,
+          "final_online_from_events": 0,
+          "registry_removals": 50,
+          "unique_registry_removals": 50,
+          "observed_empty_on_registered_close": true,
+          "last_logged_online": 0,
+          "by_type": {
+            "register": 50,
+            "heartbeat": 300,
+            "status_report": 300,
+            "config_snapshot": 50
+          }
+        },
+        "server_baseline": {
+          "time": 3217.017086206,
+          "cpu_seconds": 0,
+          "rss_kib": 4376,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_after_disconnect": {
+          "time": 3247.919960499,
+          "cpu_seconds": 0.2,
+          "rss_kib": 4720,
+          "threads": 4,
+          "fd": 16
+        },
+        "server_steady": {
+          "sample_count": 120,
+          "sampled_seconds": 29.898116366000068,
+          "cpu_mean_percent": 0.4682569239017581,
+          "cpu_peak_percent": 3.985874395960915,
+          "rss_peak_kib": 4720,
+          "fd_peak": 66,
+          "threads_peak": 4
+        },
+        "generator_steady": {
+          "sample_count": 120,
+          "sampled_seconds": 29.89784476700015,
+          "cpu_mean_percent": 0.7692862204364084,
+          "cpu_peak_percent": 7.956598537249509,
+          "rss_peak_kib": 24040,
+          "fd_peak": 57,
+          "threads_peak": 1
+        },
+        "log_growth_bytes": 314925,
+        "steady_log_bytes_per_second": 6747.959264248315,
+        "readiness_connections": 1,
+        "server_exit_after_cleanup": -15
+      }
+    }
+  ],
+  "ctest_logs": {
+    "unit-tests.log": "[OUTPUT] \nInternal ctest changing into directory: /home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905\n\n[HANDLER_OUTPUT] \nTest project /home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905\n\n      Start  1: device_message_codec_test\n 1/11 Test  #1: device_message_codec_test ........   Passed    0.00 sec\n      Start  2: config_snapshot_protocol_test\n 2/11 Test  #2: config_snapshot_protocol_test ....   Passed    0.00 sec\n      Start  3: baseline_loader_test\n 3/11 Test  #3: baseline_loader_test .............   Passed    0.02 sec\n      Start  4: config_diff_engine_test\n 4/11 Test  #4: config_diff_engine_test ..........   Passed    0.00 sec\n      Start  5: timer_queue_test\n 5/11 Test  #5: timer_queue_test .................   Passed    0.09 sec\n      Start  6: cross_thread_send_test\n 6/11 Test  #6: cross_thread_send_test ...........***Failed    0.02 sec\nFAIL: peer receive timeout is configured\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=8 events=3 index=-1\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=9 events=3 index=-1\n\n[INFO]2026/09/05 10:59:43 : EventLoop 0x7a1eebbfedf0 start looping\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:2\n\n[INFO]2026/09/05 10:59:43 : TcpConnection::ctor[cross-thread-send-test] at fd=5\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=5 events=3 index=-1\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:3\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:3\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:3\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:3\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:3\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:3\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=5 events=0 index=1\n\n[INFO]2026/09/05 10:59:43 : func=removeChannel => fd=5\n\n[INFO]2026/09/05 10:59:43 : TcpConnection::dtor[cross-thread-send-test] at fd=5 state=0\n\n1 cross-thread send assertion(s) failed\n[INFO]2026/09/05 10:59:43 : func=poll => fd total count:2\n\n[INFO]2026/09/05 10:59:43 : 1 events happend\n\n[INFO]2026/09/05 10:59:43 : channel handleEvent revents:1\n\n[INFO]2026/09/05 10:59:43 : EventLoop 0x7a1eebbfedf0 stop looping.\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=9 events=0 index=1\n\n[INFO]2026/09/05 10:59:43 : func=removeChannel => fd=9\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=8 events=0 index=1\n\n[INFO]2026/09/05 10:59:43 : func=removeChannel => fd=8\n\n\n      Start  7: device_server_timeout_test\n 7/11 Test  #7: device_server_timeout_test .......***Failed    0.00 sec\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=6 events=3 index=-1\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=7 events=3 index=-1\n\n[FATAL]2026/09/05 10:59:43 : /home/wang/workspace/muduo/muduo-device-manager/src/Acceptor.cc:createNonblocking:15 listen socket create err:1\n\n\n      Start  8: device_status_report_test\n 8/11 Test  #8: device_status_report_test ........***Failed    0.00 sec\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=6 events=3 index=-1\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=7 events=3 index=-1\n\n[FATAL]2026/09/05 10:59:43 : /home/wang/workspace/muduo/muduo-device-manager/src/Acceptor.cc:createNonblocking:15 listen socket create err:1\n\n\n      Start  9: device_config_snapshot_test\n 9/11 Test  #9: device_config_snapshot_test ......***Failed    0.00 sec\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=6 events=3 index=-1\n\n[INFO]2026/09/05 10:59:43 : func=updateChannel => fd=7 events=3 index=-1\n\n[FATAL]2026/09/05 10:59:43 : /home/wang/workspace/muduo/muduo-device-manager/src/Acceptor.cc:createNonblocking:15 listen socket create err:1\n\n\n      Start 10: system_status_test\n10/11 Test #10: system_status_test ...............   Passed    0.00 sec\n      Start 11: network_status_test\n11/11 Test #11: network_status_test ..............   Passed    0.00 sec\n\n64% tests passed, 4 tests failed out of 11\n\nTotal Test time (real) =   0.17 sec\n\nThe following tests FAILED:\n\t  6 - cross_thread_send_test (Failed)\n\t  7 - device_server_timeout_test (Failed)\n\t  8 - device_status_report_test (Failed)\n\t  9 - device_config_snapshot_test (Failed)\n[ERROR_MESSAGE] \nErrors while running CTest\n\n",
+    "unit-tests-local-network.log": "[OUTPUT] \nInternal ctest changing into directory: /home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905\n\n[HANDLER_OUTPUT] \nTest project /home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905\n\n      Start  1: device_message_codec_test\n 1/11 Test  #1: device_message_codec_test ........   Passed    0.00 sec\n      Start  2: config_snapshot_protocol_test\n 2/11 Test  #2: config_snapshot_protocol_test ....   Passed    0.00 sec\n      Start  3: baseline_loader_test\n 3/11 Test  #3: baseline_loader_test .............   Passed    0.02 sec\n      Start  4: config_diff_engine_test\n 4/11 Test  #4: config_diff_engine_test ..........   Passed    0.00 sec\n      Start  5: timer_queue_test\n 5/11 Test  #5: timer_queue_test .................   Passed    0.09 sec\n      Start  6: cross_thread_send_test\n 6/11 Test  #6: cross_thread_send_test ...........   Passed    0.02 sec\n      Start  7: device_server_timeout_test\n 7/11 Test  #7: device_server_timeout_test .......   Passed    3.01 sec\n      Start  8: device_status_report_test\n 8/11 Test  #8: device_status_report_test ........   Passed    0.48 sec\n      Start  9: device_config_snapshot_test\n 9/11 Test  #9: device_config_snapshot_test ......   Passed    0.44 sec\n      Start 10: system_status_test\n10/11 Test #10: system_status_test ...............   Passed    0.00 sec\n      Start 11: network_status_test\n11/11 Test #11: network_status_test ..............   Passed    0.00 sec\n\n100% tests passed, 0 tests failed out of 11\n\nTotal Test time (real) =   4.08 sec\n",
+    "integration-tests.log": "[OUTPUT] \nInternal ctest changing into directory: /home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905\n\n[HANDLER_OUTPUT] \nTest project /home/wang/workspace/muduo/muduo-device-manager/build-perf-20260905\n\n    Start 10: device_manager_integration_test\n1/2 Test #10: device_manager_integration_test ..........   Passed    3.52 sec\n    Start 13: raspi_config_snapshot_integration_test\n2/2 Test #13: raspi_config_snapshot_integration_test ...   Passed    0.36 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   3.88 sec\n"
+  },
+  "additional_artifact_sha256": {
+    "build-perf-20260905/lib/libmuduo_core.so": "eea58e721287769e95e77151a341cefede0957a96b3f1bfaf2416cfca2a6f578",
+    "scripts/test_load_devices.py": "0df86e64bc12e13d65c8621d86c078a82bd663a750367fa746ee50aebfb49597"
+  }
+}

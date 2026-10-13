@@ -270,10 +270,10 @@ void TcpConnection::handleWrite()
 void TcpConnection::handleClose()
 {
     LOG_INFO("TcpConnection::handleClose fd=%d state=%d\n", channel_->fd(), (int)state_);
-    setState(kDisconnected);
-    channel_->disableAll();
+    setState(kDisconnected);//连接已断开
+    channel_->disableAll(); // 把channel的所有感兴趣的事件从poller中删除掉
 
-    TcpConnectionPtr connPtr(shared_from_this());
+    TcpConnectionPtr connPtr(shared_from_this());// 这里一定要用智能指针保存当前TcpConnection对象 因为下面的回调函数中可能会把当前TcpConnection对象销毁掉
     connectionCallback_(connPtr); // 连接回调
     closeCallback_(connPtr);      // 执行关闭连接的回调 执行的是TcpServer::removeConnection回调方法   // must be the last line
 }

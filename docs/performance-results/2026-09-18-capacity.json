@@ -1,0 +1,1971 @@
+{
+  "environment": {
+    "timestamp": "2026-09-18T05:49:23.080162+00:00",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu_count": 12,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "nofile": [
+      1048576,
+      1048576
+    ],
+    "options": {
+      "server": "build-capacity-20260918/apps/device_manager/device_server",
+      "port": 19518,
+      "threads": 3,
+      "connect_rate": 100,
+      "heartbeat_interval": 1,
+      "status_interval": 1,
+      "duration": 60
+    },
+    "MUDUO_USE_POLL": null,
+    "proc": {
+      "/proc/meminfo": "MemTotal:        7805580 kB\nMemFree:         4474216 kB\nMemAvailable:    5188072 kB\nBuffers:           10056 kB\nCached:           815920 kB\nSwapCached:            0 kB\nActive:           290452 kB\nInactive:        2606588 kB\nActive(anon):       2788 kB\nInactive(anon):  2071932 kB\nActive(file):     287664 kB\nInactive(file):   534656 kB\nUnevictable:           0 kB\nMlocked:               0 kB\nSwapTotal:       2097152 kB\nSwapFree:        2097152 kB\nDirty:              1680 kB\nWriteback:             0 kB\nAnonPages:       2071580 kB\nMapped:           472604 kB\nShmem:              3652 kB\nKReclaimable:      60856 kB\nSlab:             139972 kB\nSReclaimable:      60856 kB\nSUnreclaim:        79116 kB\nKernelStack:        8528 kB\nPageTables:        34136 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5999940 kB\nCommitted_AS:    4050308 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       35776 kB\nVmallocChunk:          0 kB\nPercpu:             6400 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:       52224 kB\nDirectMap2M:     5908480 kB\nDirectMap1G:    10485760 kB\n",
+      "/proc/cpuinfo": "processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 0\ncpu cores\t: 6\napicid\t\t: 0\ninitial apicid\t: 0\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 5988.75\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 1\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 0\ncpu cores\t: 6\napicid\t\t: 1\ninitial apicid\t: 1\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6053.95\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 2\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 1\ncpu cores\t: 6\napicid\t\t: 2\ninitial apicid\t: 2\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6059.21\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 3\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 1\ncpu cores\t: 6\napicid\t\t: 3\ninitial apicid\t: 3\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6056.87\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 4\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 2\ncpu cores\t: 6\napicid\t\t: 4\ninitial apicid\t: 4\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6039.96\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 5\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 2\ncpu cores\t: 6\napicid\t\t: 5\ninitial apicid\t: 5\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6074.88\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 6\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 3\ncpu cores\t: 6\napicid\t\t: 6\ninitial apicid\t: 6\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6064.74\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 7\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 3\ncpu cores\t: 6\napicid\t\t: 7\ninitial apicid\t: 7\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6040.87\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 8\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 4\ncpu cores\t: 6\napicid\t\t: 8\ninitial apicid\t: 8\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6053.53\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 9\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 4\ncpu cores\t: 6\napicid\t\t: 9\ninitial apicid\t: 9\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6037.20\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 10\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 5\ncpu cores\t: 6\napicid\t\t: 10\ninitial apicid\t: 10\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6065.22\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\nprocessor\t: 11\nvendor_id\t: AuthenticAMD\ncpu family\t: 23\nmodel\t\t: 96\nmodel name\t: AMD Ryzen 5 4600H with Radeon Graphics\nstepping\t: 1\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 2994.376\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: 12\ncore id\t\t: 5\ncpu cores\t: 6\napicid\t\t: 11\ninitial apicid\t: 11\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr virt_ssbd arat umip rdpid\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass retbleed smt_rsb srso ibpb_no_ret spectre_v2_user\nbogomips\t: 6047.41\nTLB size\t: 3072 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:\n\n",
+      "/proc/self/cgroup": "0::/init.scope\n",
+      "/proc/sys/net/core/somaxconn": "4096\n",
+      "/proc/sys/net/ipv4/tcp_max_syn_backlog": "512\n",
+      "/proc/sys/net/ipv4/ip_local_port_range": "32768\t60999\n",
+      "/proc/sys/net/ipv4/tcp_rmem": "4096\t131072\t33554432\n",
+      "/proc/sys/net/ipv4/tcp_wmem": "4096\t16384\t4194304\n",
+      "/proc/sys/fs/file-max": "9223372036854775807\n",
+      "/proc/sys/fs/file-nr": "1695\t0\t9223372036854775807\n"
+    },
+    "sha256": {
+      "/home/wang/workspace/muduo/muduo-device-manager/src/EventLoopThread.cc": "43e742ffe93fa2b77d932fa05aeafa23dc60e88a8197436462b6b1a869fba4e0",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Acceptor.cc": "ebc4309a25796d4122cc4aee3157e8be97848bebe2a962c02a3d7584b609ca64",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Thread.cc": "4e8629532c6eaafaafbdc3451f34906c964548328b45f5d585d5f2911736eccb",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/LengthHeaderCodec.cc": "b27aed72fc0e6caf88d491552a42625d24eb5ca1b6e845ce74a894af29d2b029",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/InetAddress.cc": "4e16af99f25e1ca7872f533ddb748f3d1406691ea0d29168ca9539346b66ae25",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/EventLoopThreadPool.cc": "543712f6da8c1c6ea7dff9668b1203f4f9e4c3f2a848e5a801641fc964e7124d",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/TcpServer.cc": "ff0cc07bfea0efd99e244cc58b3b4367e28337c4db3b9a84b482882345aa8b81",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/DefaultPoller.cc": "dd4119c7d5a7e56ad83320df1b4678a00377b1b10c5c2080ef8f9d2c3942d6e9",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/CurrentThread.cc": "7849333969927d0d681505790b18dccddfef09475bfffd1855e5e1272a6d5fc7",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/EPollPoller.cc": "2af4359afe16f4220dfddd676c6845a1be868d1df39264fda20fedc2e9602607",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Socket.cc": "de68f31444f75474a98dcfa401a0eb3de151b8239c637fd0cda22c3612f86c6c",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Poller.cc": "36f09f9e61396653c6ec5d61a6bd862fd442d4be3bd2c10f1aecafd2bba5dd80",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/TcpConnection.cc": "12f0d6bef92097a8f05bfd5ef4fe4e8e7410faa472d679c2b0fe3c2bbd56c1f0",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Channel.cc": "00b7cd642b87aee32766435440a11fe2a4129298c607dd0c295bfefd08f7c803",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Timestamp.cc": "8f6be600026c7aba030ca2bdc577d24dc34b4b6c0ae579c3a8fe141dc2498bb7",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/EventLoop.cc": "730e69928ede912fb5ec527b0f969a4e6cb6ea951992d3e324ff475294da5a55",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Timer.cc": "21ae24816cc0d97ab32a44cd5d37dec69026fa6a2db607e8d7ca3a4efeade80d",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Buffer.cc": "b43bfcdeb8e634d472a37009bc802e4d7a22e5773ca0c715aa0fc1056d21a137",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/Logger.cc": "1d2249beb3dc7972f085dcc361020e0d984f4b384d9b48f98360aef2d5c65c47",
+      "/home/wang/workspace/muduo/muduo-device-manager/src/TimerQueue.cc": "b3b9778146f8bc641de92767e0f8f3c9b6f2c649bcac3258c09611216a4cd876",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Poller.h": "9f76ec9eca742320e838da221bda240c15569f94b9488e3cc8164ee8734e228c",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/TcpConnection.h": "36de38ac93e8cd2df3c84cc089dba0b002a9bb2a30a692d11c4497b4c4bcabf9",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Callbacks.h": "9a93060eaf737687cb2e1696ab69864610a0da96634e8fb4bdf21fc6d0a13683",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Socket.h": "ef42fda19b37e721ef0e504f014a0f14c7b644982deb44d677b5d23f8e7dcaa6",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/CurrentThread.h": "6f75cc68ab27c65ead8fb432feb977139b39d87042abb81bbde74d6ead3d0b35",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/noncopyable.h": "49b470424643d230ecaff23dec702363f383d2f6b9fa633d022a77a2d7e1aa0e",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Buffer.h": "47c463aaed6caaa0c6315beab927c5c117d49a2081608eab866d8f2326da0932",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Channel.h": "3bd67fc90da73f74cc3f62fec39842e5610d231141b1b293153191ee46671b86",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/InetAddress.h": "623fd5e1e470a8d5fbc6460c207aab4e89860c86677aaceeb927871d52804f93",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/TimerId.h": "3028899be86f795b9b6dd79ce5a717d7478ba5a9b1635ca0ec5836d311fb8302",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/EventLoopThreadPool.h": "099dd387495085f5141d90baa013ee9d0ab4671f78727a1e56ba1beecc497211",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/EPollPoller.h": "d88a3957728992c26e7916ab7642ff7094be4c1e5786403fa5f9a22407fda408",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Timestamp.h": "69de0fb3254f5bafedc75bce088c438ef9a858d87f9e14689696171a8c343587",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Logger.h": "020b02ef5e72cc06bdf9e10e6a2592f84e09befaf14d55ddb4fc50f51a471e8a",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/EventLoop.h": "7ba1e8d00a4c4844ec7f68bb10373a646cd9ab7f8c265af7227604bdfd2e0a86",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/LengthHeaderCodec.h": "735d6316dbc2e85e85737789a3d89d4b36a5cc86b31b6a5fbde175ca6595595d",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Acceptor.h": "b6a2d94dd562aca199876719a5566c3103fd42fa2cecc29f5c71295ecc19452d",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Thread.h": "88124dfc10ab0db7401ed4b73b91686c23866080daf3425412018c5b379de4b8",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/TimerQueue.h": "8f0f24f18581d5692580c528bb5da169b3253c283ccb0b759af271c37776df35",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/EventLoopThread.h": "a69e9657fd9958267fdfc1a04ea422b29ef2333e3396d35cb7fb9271d3f759e0",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/Timer.h": "6a6d56c10352262d8da11d685db25a527e86cca066e7ca2efc6bde0318cf6ae5",
+      "/home/wang/workspace/muduo/muduo-device-manager/include/TcpServer.h": "fdd18acdd54efcfd23a437559aa85683fc935f585a10f2be5a2da64a2d72c7e0",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceMessageCodec.cc": "fe90d05f62581590c892fa5ab28b0192a451b9394d2ba8f910e1d1bcc3f63071",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ManagementState.h": "511a43c29edacf16ce794e3ed8429d3db639c6abc59942f4a6b19ae2df00b9dd",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ConfigSnapshot.h": "6d80abed6a725857174d958a972e453dacc56e8be34fc1fa13226fb8254cb006",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ConfigSnapshotProtocol.cc": "2d753f38162a4798d6e7123751f90ffbde02a14d8f4210ba5c5981392aed8b14",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/mock_device_agent.cc": "061615cce847a79d989378c7281bebeb3a42d5cdd28d4030dd3464bb2fefa379",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ConfigDiffEngine.cc": "f0e302aa4583ce3a784fcb41f853ba0a5602ba0bb57f2e1fd66083790ff6a733",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceProtocol.h": "e9114ca44a83520a16f2720605884373a11fd903bedbbb7cbd710c5072f8d219",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/BaselineLoader.cc": "5a199cad77442625b46b4f0da3c6d7df5d7af01e608f5a64d071159714e8c275",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/device_server_main.cc": "cea19678547b3fc807a543b7ddabe8f7de17202545f8cab364bddb6247155247",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceRegistry.h": "32296cc48f4b8a5060addffee302441bd65ac2f5e49df25b094cb7378856ec97",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ConfigDiffEngine.h": "24810f612544db904105a8af6abb94f3663f14bf7158dfc34d985e658247bd5f",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ConfigSnapshotProtocol.h": "b32413f188581503973d0299f46d6496ff2b129d94d9884f7feee01388361771",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceSession.h": "ddd0635e278d0998609aecdc964c8d27a87eb4f5162114b4ad7f296acf8d1214",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceServer.cc": "527b0c9fc9b9099ad389d94bc3cbfea2962ed7f60ee0d0a3a6cb7f613ecb1197",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceMessageCodec.h": "420e46cefbeb6e1dc152c40c298e8afd8172dde35f573efc77b319c971cc9db9",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ManagementHttp.cc": "2e0fff87c3836b5b5f8af03698ebecc34c90d5f5d76ca39189ac9b198f9c965b",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceRegistry.cc": "70e2ae28ecf4e7bb27db85c1db764bc2e904ab8194f3ab6110701c08e1c5d011",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/BaselineLoader.h": "641440939a3abc1bd7a95a7ba9bb93259159b8ff70e5531040ecb2792af11ec5",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ExpectedNetworkConfig.h": "ddc33874e1e1e16a9ee2e3bd7d525ff08b6e1ed74466d1860faca516db4cf8c1",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceSession.cc": "55610dcad91dc5ce4ce1be061d34e44d13d28c421b69d21a645d50513e0aa9e7",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ManagementState.cc": "fd04bccdcceecc3f696ca97bf9c6fe9e5cddbb97df4dde894ff56284da4081f6",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/ManagementHttp.h": "9dfa8b2c0a95449a0c917326b22165c28f80add36cab4ff8ccb98eb25c1cd003",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceServer.h": "3f1cbdbd400d8d78b59ccee84b844eb38cbe79d5293fa03a88b8035fd9a11b7a",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/DeviceProtocol.cc": "b1219e37c7dffc1ecafd0c0e0f1ef1dec4c43ce32012e17daba04cb059b07ece",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/ManagementStateTest.cc": "c4003127bf8630b8b0dedbb80bcf235d99cd62ec3f4c177ab5a711291243db91",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/ManagementWebIntegrationTest.py": "ee0acf76b8841b40bb7d6e58f991b5e2bfa1dd8cb0c6796ae4803846d7e463b8",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/ConfigDiffEngineTest.cc": "ddf41aa316193dcc941ce21511482092c78ae14209d44fd7ba3760ce0ad623b6",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/ConfigSnapshotProtocolTest.cc": "4f06b6106033bb4a78dbbde62a1f54c152638022513847eca6c7416dc3f8df31",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/DeviceStatusReportTest.cc": "4a1b5648155b8b7a9fd6826cb140f8db487a5a286fa5c716dd5d418518c28216",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/DeviceMessageCodecTest.cc": "16f68e43bed15b72f568c7a62236e7e52b217b06432caa2d2ea921219e2886eb",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/CrossThreadSendTest.cc": "0ee5ecf1f25fcc3fce926afb8dbab93fd29e888b4d76b10bf67c9d050bbcd198",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/integration_test.py": "1d838370e34b1aa6b44361a3204e88ff87c76b9d9f6140177b417fd9f2a37c0c",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/BaselineLoaderTest.cc": "40a6884d0c9db7dfe2b7e2f4855da9fe822359f0e3d023c3e3b6fc48d3a8bd17",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/DeviceConfigSnapshotTest.cc": "e1bd96a0eb1110f16f0503ea10341c5a2acd2a85f7687b86ec8cc3a916692f09",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/DeviceServerTimeoutTest.cc": "8894f52ec9760ae018a5bcdb39a8a7d29e5f5710bff14a8e9ca1e950a230e2d4",
+      "/home/wang/workspace/muduo/muduo-device-manager/apps/device_manager/tests/TimerQueueTest.cc": "ed2ed9c14961c17dc128564e4e33e187cf7696aeb7c2a2f3e3dea7e6e5e95d4f",
+      "/home/wang/workspace/muduo/muduo-device-manager/scripts/run_performance_baseline.py": "08fc0caa013abf5eaaa612cb0c4aca126b3668055ea009303261ff02c711414c",
+      "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py": "65ac8bcb949b04062f5921c93cbaaa4959c0437ed4a644124f4a6b00641301a5",
+      "/home/wang/workspace/muduo/muduo-device-manager/scripts/test_load_devices.py": "6018f17a590a3541f0a288f3cb202c99302a18769e48100e5ee92660e49eff14",
+      "/home/wang/workspace/muduo/muduo-device-manager/scripts/run_capacity_test.py": "75fdaf57378b3ada5cb32bd0fbb76ea2056525582db2727bfea9322c01269796",
+      "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/apps/device_manager/device_server": "b5215aaba6e5067ae6a8dfc89c17d485588f1c7aefb65d6130967b0b416d26c1"
+    },
+    "git_status": " M AGENT.md\n M CMakeLists.txt\n M README.md\n M apps/device_agent/CMakeLists.txt\n M apps/device_manager/BaselineLoader.cc\n M apps/device_manager/BaselineLoader.h\n M apps/device_manager/CMakeLists.txt\n M apps/device_manager/DeviceServer.cc\n M apps/device_manager/DeviceServer.h\n M apps/device_manager/device_server_main.cc\n M apps/device_manager/tests/BaselineLoaderTest.cc\n M docs/resume_evidence.md\n M include/Logger.h\n M include/Thread.h\n M scripts/verify_build.sh\n M src/Acceptor.cc\n M src/Channel.cc\n M src/EPollPoller.cc\n M src/Logger.cc\n?? apps/device_manager/ManagementHttp.cc\n?? apps/device_manager/ManagementHttp.h\n?? apps/device_manager/ManagementState.cc\n?? apps/device_manager/ManagementState.h\n?? apps/device_manager/WebAssets.h.in\n?? apps/device_manager/tests/ManagementStateTest.cc\n?? apps/device_manager/tests/ManagementWebIntegrationTest.py\n?? apps/device_manager/web/\n?? docs/performance-baseline.md\n?? docs/performance-learning.md\n?? docs/performance-results/\n?? docs/performance-supplement-2026-09-13.md\n?? docs/raspi-e2e-2026-09-14.md\n?? \"docs/\\351\\241\\271\\347\\233\\256\\351\\230\\266\\346\\256\\265\\345\\260\\217\\347\\273\\223-2026-08-04.docx\"\n?? \"docs/\\351\\241\\271\\347\\233\\256\\351\\230\\266\\346\\256\\265\\345\\260\\217\\347\\273\\223-2026-08-04.md\"\n?? scripts/run_capacity_test.py\n?? scripts/run_performance_baseline.py\n?? scripts/test_load_devices.py\n?? tests/\n",
+    "git_head": "1b8ab584760ca89453724b612b930f9450f2c522"
+  },
+  "results": [
+    {
+      "clients": 100,
+      "server_command": [
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/apps/device_manager/device_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--threads",
+        "3",
+        "--heartbeat-timeout-seconds",
+        "30",
+        "--heartbeat-scan-seconds",
+        "1"
+      ],
+      "generator_command": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+        "--clients",
+        "100",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--connect-rate",
+        "100",
+        "--heartbeat-interval",
+        "1",
+        "--status-interval",
+        "1",
+        "--duration",
+        "60",
+        "--output",
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/100/load.json"
+      ],
+      "stable": true,
+      "server_pid": 143990,
+      "server_start_ticks": "3841089",
+      "cumulative_received_frames": 12213,
+      "cumulative_rejected_frames": 0,
+      "checks": {
+        "no_resource_pressure": true,
+        "requests_acknowledged": true,
+        "no_missed_deadlines": true,
+        "generator_exit_ok": true,
+        "server_alive": true,
+        "all_live_at_steady_start": true,
+        "server_registered_all": true,
+        "frames_reconciled": true,
+        "types_reconciled": true,
+        "no_rejected_frames": true,
+        "no_invalid_lengths": true,
+        "no_heartbeat_timeouts": true,
+        "all_connections_closed": true,
+        "registry_empty": true,
+        "fd_restored": true,
+        "samples_available": true
+      },
+      "load": {
+        "options": {
+          "clients": 100,
+          "connect_rate": 100.0,
+          "heartbeat_interval": 1.0,
+          "status_interval": 1.0,
+          "duration": 60.0,
+          "host": "127.0.0.1",
+          "port": 19518,
+          "ack_timeout": 5,
+          "output": "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/100/load.json"
+        },
+        "requested_clients": 100,
+        "connected": 100,
+        "registered": 100,
+        "register_failed": 0,
+        "connect_failed": 0,
+        "disconnected_unexpectedly": 0,
+        "normal_disconnects": 100,
+        "sent_messages": 12213,
+        "acked_messages": 12213,
+        "protocol_errors": 0,
+        "tx_application_bytes": 1168137,
+        "rx_application_bytes": 1141327,
+        "missed_deadlines": 0,
+        "peak_active": 100,
+        "steady_start_live_registered": 100,
+        "server_rejections": 0,
+        "sent_by_type": {
+          "register": 100,
+          "config_snapshot": 100,
+          "heartbeat": 6013,
+          "status_report": 6000
+        },
+        "acked_by_type": {
+          "register": 100,
+          "config_snapshot": 100,
+          "heartbeat": 6013,
+          "status_report": 6000
+        },
+        "steady_acked_by_type": {
+          "heartbeat": 6000,
+          "status_report": 6000
+        },
+        "steady_messages": 12000,
+        "steady_msg_per_second": 200.0,
+        "steady_start": 38412.46719832,
+        "steady_end": 38472.46719832,
+        "elapsed_seconds": 61.14473678999639,
+        "ack_rtt_ms": {
+          "count": 12000,
+          "max": 1.3381079988903366,
+          "p50": 0.4318790015531704,
+          "p95": 0.7862519996706396,
+          "p99": 0.9293510011048056
+        },
+        "scheduling_lag_ms": {
+          "count": 12000,
+          "max": 3.77946699882159,
+          "p50": 1.4788639964535832,
+          "p95": 2.6570959962555207,
+          "p99": 3.088494995608926
+        },
+        "errors": []
+      },
+      "server_events": {
+        "connections_up": 101,
+        "connections_down": 101,
+        "registered": 100,
+        "duplicate_registration_rejected": 0,
+        "received_frames": 12213,
+        "rejected_frames": 0,
+        "heartbeat_timeouts": 0,
+        "invalid_frame_lengths": 0,
+        "online_peak": 100,
+        "final_online_from_events": 0,
+        "registry_removals": 100,
+        "unique_registry_removals": 100,
+        "observed_empty_on_registered_close": true,
+        "last_logged_online": 0,
+        "by_type": {
+          "register": 100,
+          "heartbeat": 6013,
+          "status_report": 6000,
+          "config_snapshot": 100
+        }
+      },
+      "server_baseline": {
+        "time": 38411.243517175,
+        "cpu_seconds": 0.0,
+        "rss_kib": 4392,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 173,
+        "majflt": 0,
+        "voluntary": 9,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "143990": {
+            "cpu_seconds": 0.0,
+            "minflt": 145,
+            "majflt": 0,
+            "voluntary": 9,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "143991": {
+            "cpu_seconds": 0.0,
+            "minflt": 20,
+            "majflt": 0,
+            "voluntary": 4,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "143992": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "143993": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          }
+        },
+        "pid": 143990,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46068990,
+          "idle": 45743775
+        }
+      },
+      "server_after_disconnect": {
+        "time": 38472.583776511,
+        "cpu_seconds": 3.11,
+        "rss_kib": 5120,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 331,
+        "majflt": 0,
+        "voluntary": 342,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "143990": {
+            "cpu_seconds": 0.04,
+            "minflt": 224,
+            "majflt": 0,
+            "voluntary": 342,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "143991": {
+            "cpu_seconds": 1.02,
+            "minflt": 35,
+            "majflt": 0,
+            "voluntary": 4190,
+            "involuntary": 23,
+            "name": "device_server"
+          },
+          "143992": {
+            "cpu_seconds": 1.04,
+            "minflt": 37,
+            "majflt": 0,
+            "voluntary": 4342,
+            "involuntary": 22,
+            "name": "device_server"
+          },
+          "143993": {
+            "cpu_seconds": 0.99,
+            "minflt": 35,
+            "majflt": 0,
+            "voluntary": 4197,
+            "involuntary": 22,
+            "name": "device_server"
+          }
+        },
+        "pid": 143990,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46142627,
+          "idle": 45815003
+        }
+      },
+      "server_steady": {
+        "sample_count": 234,
+        "sampled_seconds": 59.79971339199983,
+        "cpu_mean_percent": 4.983301475820572,
+        "cpu_peak_percent": 11.70382629564065,
+        "rss_peak_kib": 5116,
+        "fd_peak": 116,
+        "threads_peak": 4,
+        "fault_delta": {
+          "minflt": 0,
+          "majflt": 0
+        },
+        "tasks": {
+          "143992": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 1.6889713055633484,
+            "cpu_max_5s_percent": 1.9521518336278867,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 4073,
+            "involuntary_delta": 22
+          },
+          "143993": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 1.6053588646938757,
+            "cpu_max_5s_percent": 1.7567019607129404,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 3946,
+            "involuntary_delta": 22
+          },
+          "143991": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 1.6722488173894539,
+            "cpu_max_5s_percent": 1.9519565321329986,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 3942,
+            "involuntary_delta": 22
+          },
+          "143990": {
+            "name": "device_server",
+            "role": "main",
+            "cpu_mean_percent": 0.016722488173894535,
+            "cpu_max_5s_percent": 0.19484443115984137,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 64,
+            "involuntary_delta": 0
+          }
+        },
+        "host_busy_percent": 3.192912069541959,
+        "rss_first_kib": 5116,
+        "rss_last_kib": 5116,
+        "established_min": 100,
+        "established_max": 100,
+        "tcp_tx_queue_peak": 463,
+        "tcp_rx_queue_peak": 139
+      },
+      "generator_steady": {
+        "sample_count": 234,
+        "sampled_seconds": 59.798549657993135,
+        "cpu_mean_percent": 7.893168023296846,
+        "cpu_peak_percent": 11.725125216087598,
+        "rss_peak_kib": 25028,
+        "fd_peak": 107,
+        "threads_peak": 1,
+        "fault_delta": {
+          "minflt": 24115,
+          "majflt": 0
+        },
+        "tasks": {
+          "143994": {
+            "name": "python3",
+            "role": "main",
+            "cpu_mean_percent": 7.893168023296846,
+            "cpu_max_5s_percent": 8.584405150679938,
+            "minflt_delta": 24115,
+            "majflt_delta": 0,
+            "voluntary_delta": 17907,
+            "involuntary_delta": 127
+          }
+        },
+        "host_busy_percent": 3.192912069541959,
+        "rss_first_kib": 24248,
+        "rss_last_kib": 25028,
+        "established_min": 100,
+        "established_max": 100,
+        "tcp_tx_queue_peak": 463,
+        "tcp_rx_queue_peak": 139
+      },
+      "log_growth_bytes": 4187756,
+      "steady_log_bytes_per_second": 66058.91590783776,
+      "readiness_connections": 1,
+      "server_exit_after_cleanup": -15,
+      "error_log_count": 0,
+      "capacity_flags": [],
+      "capacity_pass": true
+    },
+    {
+      "clients": 500,
+      "server_command": [
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/apps/device_manager/device_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--threads",
+        "3",
+        "--heartbeat-timeout-seconds",
+        "30",
+        "--heartbeat-scan-seconds",
+        "1"
+      ],
+      "generator_command": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+        "--clients",
+        "500",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--connect-rate",
+        "100",
+        "--heartbeat-interval",
+        "1",
+        "--status-interval",
+        "1",
+        "--duration",
+        "60",
+        "--output",
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/500/load.json"
+      ],
+      "stable": true,
+      "server_pid": 144365,
+      "server_start_ticks": "3847306",
+      "cumulative_received_frames": 62142,
+      "cumulative_rejected_frames": 0,
+      "checks": {
+        "no_resource_pressure": true,
+        "requests_acknowledged": true,
+        "no_missed_deadlines": true,
+        "generator_exit_ok": true,
+        "server_alive": true,
+        "all_live_at_steady_start": true,
+        "server_registered_all": true,
+        "frames_reconciled": true,
+        "types_reconciled": true,
+        "no_rejected_frames": true,
+        "no_invalid_lengths": true,
+        "no_heartbeat_timeouts": true,
+        "all_connections_closed": true,
+        "registry_empty": true,
+        "fd_restored": true,
+        "samples_available": true
+      },
+      "load": {
+        "options": {
+          "clients": 500,
+          "connect_rate": 100.0,
+          "heartbeat_interval": 1.0,
+          "status_interval": 1.0,
+          "duration": 60.0,
+          "host": "127.0.0.1",
+          "port": 19518,
+          "ack_timeout": 5,
+          "output": "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/500/load.json"
+        },
+        "requested_clients": 500,
+        "connected": 500,
+        "registered": 500,
+        "register_failed": 0,
+        "connect_failed": 0,
+        "disconnected_unexpectedly": 0,
+        "normal_disconnects": 500,
+        "sent_messages": 62142,
+        "acked_messages": 62142,
+        "protocol_errors": 0,
+        "tx_application_bytes": 5893458,
+        "rx_application_bytes": 5809382,
+        "missed_deadlines": 0,
+        "peak_active": 500,
+        "steady_start_live_registered": 500,
+        "server_rejections": 0,
+        "sent_by_type": {
+          "register": 500,
+          "config_snapshot": 500,
+          "heartbeat": 31142,
+          "status_report": 30000
+        },
+        "acked_by_type": {
+          "register": 500,
+          "config_snapshot": 500,
+          "heartbeat": 31142,
+          "status_report": 30000
+        },
+        "steady_acked_by_type": {
+          "heartbeat": 30000,
+          "status_report": 30000
+        },
+        "steady_messages": 60000,
+        "steady_msg_per_second": 1000.0,
+        "steady_start": 38479.105046284,
+        "steady_end": 38539.105046284,
+        "elapsed_seconds": 65.62183345000085,
+        "ack_rtt_ms": {
+          "count": 60000,
+          "max": 10.16745399829233,
+          "p50": 0.3662390008685179,
+          "p95": 0.6603740039281547,
+          "p99": 0.8531500061508268
+        },
+        "scheduling_lag_ms": {
+          "count": 60000,
+          "max": 9.379579001688398,
+          "p50": 0.8898430023691617,
+          "p95": 1.748600996506866,
+          "p99": 2.1637320023728535
+        },
+        "errors": []
+      },
+      "server_events": {
+        "connections_up": 501,
+        "connections_down": 501,
+        "registered": 500,
+        "duplicate_registration_rejected": 0,
+        "received_frames": 62142,
+        "rejected_frames": 0,
+        "heartbeat_timeouts": 0,
+        "invalid_frame_lengths": 0,
+        "online_peak": 500,
+        "final_online_from_events": 0,
+        "registry_removals": 500,
+        "unique_registry_removals": 500,
+        "observed_empty_on_registered_close": true,
+        "last_logged_online": 0,
+        "by_type": {
+          "register": 500,
+          "heartbeat": 31142,
+          "status_report": 30000,
+          "config_snapshot": 500
+        }
+      },
+      "server_baseline": {
+        "time": 38473.413015298,
+        "cpu_seconds": 0.0,
+        "rss_kib": 4432,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 175,
+        "majflt": 0,
+        "voluntary": 9,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "144365": {
+            "cpu_seconds": 0.0,
+            "minflt": 147,
+            "majflt": 0,
+            "voluntary": 9,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144366": {
+            "cpu_seconds": 0.0,
+            "minflt": 20,
+            "majflt": 0,
+            "voluntary": 4,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144367": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144368": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          }
+        },
+        "pid": 144365,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46143624,
+          "idle": 45815942
+        }
+      },
+      "server_after_disconnect": {
+        "time": 38539.310874641,
+        "cpu_seconds": 14.33,
+        "rss_kib": 7104,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 819,
+        "majflt": 0,
+        "voluntary": 1506,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "144365": {
+            "cpu_seconds": 0.18,
+            "minflt": 539,
+            "majflt": 0,
+            "voluntary": 1506,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144366": {
+            "cpu_seconds": 4.66,
+            "minflt": 94,
+            "majflt": 0,
+            "voluntary": 22210,
+            "involuntary": 123,
+            "name": "device_server"
+          },
+          "144367": {
+            "cpu_seconds": 4.7,
+            "minflt": 94,
+            "majflt": 0,
+            "voluntary": 22334,
+            "involuntary": 155,
+            "name": "device_server"
+          },
+          "144368": {
+            "cpu_seconds": 4.75,
+            "minflt": 92,
+            "majflt": 0,
+            "voluntary": 22523,
+            "involuntary": 133,
+            "name": "device_server"
+          }
+        },
+        "pid": 144365,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46224848,
+          "idle": 45888882
+        }
+      },
+      "server_steady": {
+        "sample_count": 228,
+        "sampled_seconds": 59.912208781002846,
+        "cpu_mean_percent": 22.54966103717377,
+        "cpu_peak_percent": 30.29038418288843,
+        "rss_peak_kib": 7088,
+        "fd_peak": 516,
+        "threads_peak": 4,
+        "fault_delta": {
+          "minflt": 0,
+          "majflt": 0
+        },
+        "tasks": {
+          "144366": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 7.410843449670727,
+            "cpu_max_5s_percent": 7.982666734398836,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 20423,
+            "involuntary_delta": 121
+          },
+          "144367": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 7.510989982774387,
+            "cpu_max_5s_percent": 8.168207073841073,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 20549,
+            "involuntary_delta": 151
+          },
+          "144365": {
+            "name": "device_server",
+            "role": "main",
+            "cpu_mean_percent": 0.033382177701219526,
+            "cpu_max_5s_percent": 0.1995666683599711,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 88,
+            "involuntary_delta": 0
+          },
+          "144368": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 7.594445427027435,
+            "cpu_max_5s_percent": 8.189422145997126,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 20617,
+            "involuntary_delta": 130
+          }
+        },
+        "host_busy_percent": 10.631229235880399,
+        "rss_first_kib": 7088,
+        "rss_last_kib": 7088,
+        "established_min": 500,
+        "established_max": 500,
+        "tcp_tx_queue_peak": 2208,
+        "tcp_rx_queue_peak": 188
+      },
+      "generator_steady": {
+        "sample_count": 228,
+        "sampled_seconds": 59.91184541900293,
+        "cpu_mean_percent": 31.813408294638375,
+        "cpu_peak_percent": 41.5993979197439,
+        "rss_peak_kib": 32412,
+        "fd_peak": 507,
+        "threads_peak": 1,
+        "fault_delta": {
+          "minflt": 121116,
+          "majflt": 0
+        },
+        "tasks": {
+          "144369": {
+            "name": "python3",
+            "role": "main",
+            "cpu_mean_percent": 31.81340829463837,
+            "cpu_max_5s_percent": 33.21528390052841,
+            "minflt_delta": 121116,
+            "majflt_delta": 0,
+            "voluntary_delta": 82979,
+            "involuntary_delta": 526
+          }
+        },
+        "host_busy_percent": 10.628958848236836,
+        "rss_first_kib": 27560,
+        "rss_last_kib": 32412,
+        "established_min": 500,
+        "established_max": 500,
+        "tcp_tx_queue_peak": 2300,
+        "tcp_rx_queue_peak": 278
+      },
+      "log_growth_bytes": 21323167,
+      "steady_log_bytes_per_second": 331049.7901083999,
+      "readiness_connections": 1,
+      "server_exit_after_cleanup": -15,
+      "error_log_count": 0,
+      "capacity_flags": [],
+      "capacity_pass": true
+    },
+    {
+      "clients": 1000,
+      "server_command": [
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/apps/device_manager/device_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--threads",
+        "3",
+        "--heartbeat-timeout-seconds",
+        "30",
+        "--heartbeat-scan-seconds",
+        "1"
+      ],
+      "generator_command": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+        "--clients",
+        "1000",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--connect-rate",
+        "100",
+        "--heartbeat-interval",
+        "1",
+        "--status-interval",
+        "1",
+        "--duration",
+        "60",
+        "--output",
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/1000/load.json"
+      ],
+      "stable": true,
+      "server_pid": 144653,
+      "server_start_ticks": "3854064",
+      "cumulative_received_frames": 126896,
+      "cumulative_rejected_frames": 0,
+      "checks": {
+        "no_resource_pressure": true,
+        "requests_acknowledged": true,
+        "no_missed_deadlines": true,
+        "generator_exit_ok": true,
+        "server_alive": true,
+        "all_live_at_steady_start": true,
+        "server_registered_all": true,
+        "frames_reconciled": true,
+        "types_reconciled": true,
+        "no_rejected_frames": true,
+        "no_invalid_lengths": true,
+        "no_heartbeat_timeouts": true,
+        "all_connections_closed": true,
+        "registry_empty": true,
+        "fd_restored": true,
+        "samples_available": true
+      },
+      "load": {
+        "options": {
+          "clients": 1000,
+          "connect_rate": 100.0,
+          "heartbeat_interval": 1.0,
+          "status_interval": 1.0,
+          "duration": 60.0,
+          "host": "127.0.0.1",
+          "port": 19518,
+          "ack_timeout": 5,
+          "output": "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/1000/load.json"
+        },
+        "requested_clients": 1000,
+        "connected": 1000,
+        "registered": 1000,
+        "register_failed": 0,
+        "connect_failed": 0,
+        "disconnected_unexpectedly": 0,
+        "normal_disconnects": 1000,
+        "sent_messages": 126896,
+        "acked_messages": 126896,
+        "protocol_errors": 0,
+        "tx_application_bytes": 11914904,
+        "rx_application_bytes": 11867013,
+        "missed_deadlines": 0,
+        "peak_active": 1000,
+        "steady_start_live_registered": 1000,
+        "server_rejections": 0,
+        "sent_by_type": {
+          "register": 1000,
+          "config_snapshot": 1000,
+          "heartbeat": 64896,
+          "status_report": 60000
+        },
+        "acked_by_type": {
+          "register": 1000,
+          "config_snapshot": 1000,
+          "heartbeat": 64896,
+          "status_report": 60000
+        },
+        "steady_acked_by_type": {
+          "heartbeat": 60000,
+          "status_report": 60000
+        },
+        "steady_messages": 120000,
+        "steady_msg_per_second": 2000.0,
+        "steady_start": 38552.03844514,
+        "steady_end": 38612.03844514,
+        "elapsed_seconds": 71.01637061299698,
+        "ack_rtt_ms": {
+          "count": 120000,
+          "max": 20.09317999909399,
+          "p50": 0.34473100095056,
+          "p95": 0.6614280064241029,
+          "p99": 0.9430950012756512
+        },
+        "scheduling_lag_ms": {
+          "count": 120000,
+          "max": 21.987931002513506,
+          "p50": 0.6339219980873168,
+          "p95": 1.5276759950211272,
+          "p99": 1.870426996902097
+        },
+        "errors": []
+      },
+      "server_events": {
+        "connections_up": 1001,
+        "connections_down": 1001,
+        "registered": 1000,
+        "duplicate_registration_rejected": 0,
+        "received_frames": 126896,
+        "rejected_frames": 0,
+        "heartbeat_timeouts": 0,
+        "invalid_frame_lengths": 0,
+        "online_peak": 1000,
+        "final_online_from_events": 0,
+        "registry_removals": 1000,
+        "unique_registry_removals": 1000,
+        "observed_empty_on_registered_close": true,
+        "last_logged_online": 0,
+        "by_type": {
+          "register": 1000,
+          "heartbeat": 64896,
+          "status_report": 60000,
+          "config_snapshot": 1000
+        }
+      },
+      "server_baseline": {
+        "time": 38540.992793002,
+        "cpu_seconds": 0.0,
+        "rss_kib": 4476,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 175,
+        "majflt": 0,
+        "voluntary": 9,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "144653": {
+            "cpu_seconds": 0.0,
+            "minflt": 147,
+            "majflt": 0,
+            "voluntary": 9,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144654": {
+            "cpu_seconds": 0.0,
+            "minflt": 20,
+            "majflt": 0,
+            "voluntary": 3,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144655": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144656": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          }
+        },
+        "pid": 144653,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46226868,
+          "idle": 45890766
+        }
+      },
+      "server_after_disconnect": {
+        "time": 38612.347008008,
+        "cpu_seconds": 26.7,
+        "rss_kib": 9468,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 1423,
+        "majflt": 0,
+        "voluntary": 3095,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "144653": {
+            "cpu_seconds": 0.33,
+            "minflt": 930,
+            "majflt": 0,
+            "voluntary": 3095,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144654": {
+            "cpu_seconds": 8.74,
+            "minflt": 163,
+            "majflt": 0,
+            "voluntary": 64038,
+            "involuntary": 138,
+            "name": "device_server"
+          },
+          "144655": {
+            "cpu_seconds": 8.82,
+            "minflt": 163,
+            "majflt": 0,
+            "voluntary": 64044,
+            "involuntary": 176,
+            "name": "device_server"
+          },
+          "144656": {
+            "cpu_seconds": 8.78,
+            "minflt": 167,
+            "majflt": 0,
+            "voluntary": 64121,
+            "involuntary": 186,
+            "name": "device_server"
+          }
+        },
+        "pid": 144653,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46312784,
+          "idle": 45966633
+        }
+      },
+      "server_steady": {
+        "sample_count": 218,
+        "sampled_seconds": 59.77782070900139,
+        "cpu_mean_percent": 41.18584402708529,
+        "cpu_peak_percent": 58.327426132376395,
+        "rss_peak_kib": 9440,
+        "fd_peak": 1016,
+        "threads_peak": 4,
+        "fault_delta": {
+          "minflt": 0,
+          "majflt": 0
+        },
+        "tasks": {
+          "144656": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 13.700733654826502,
+            "cpu_max_5s_percent": 14.397130085758771,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 59260,
+            "involuntary_delta": 175
+          },
+          "144653": {
+            "name": "device_server",
+            "role": "main",
+            "cpu_mean_percent": 0.016728612521155695,
+            "cpu_max_5s_percent": 0.19112354814056826,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 104,
+            "involuntary_delta": 0
+          },
+          "144654": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 13.667276429784192,
+            "cpu_max_5s_percent": 14.58909182023555,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 59081,
+            "involuntary_delta": 129
+          },
+          "144655": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 13.801105329953437,
+            "cpu_max_5s_percent": 14.661625988477503,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 59154,
+            "involuntary_delta": 164
+          }
+        },
+        "host_busy_percent": 12.713736057672273,
+        "rss_first_kib": 9440,
+        "rss_last_kib": 9440,
+        "established_min": 1000,
+        "established_max": 1000,
+        "tcp_tx_queue_peak": 4508,
+        "tcp_rx_queue_peak": 278
+      },
+      "generator_steady": {
+        "sample_count": 218,
+        "sampled_seconds": 59.778239277002285,
+        "cpu_mean_percent": 48.46245113670528,
+        "cpu_peak_percent": 75.73862334284877,
+        "rss_peak_kib": 41304,
+        "fd_peak": 1007,
+        "threads_peak": 1,
+        "fault_delta": {
+          "minflt": 241635,
+          "majflt": 0
+        },
+        "tasks": {
+          "144657": {
+            "name": "python3",
+            "role": "main",
+            "cpu_mean_percent": 48.47917963209248,
+            "cpu_max_5s_percent": 54.59164324225019,
+            "minflt_delta": 241631,
+            "majflt_delta": 0,
+            "voluntary_delta": 96814,
+            "involuntary_delta": 532
+          }
+        },
+        "host_busy_percent": 12.71252361373486,
+        "rss_first_kib": 31596,
+        "rss_last_kib": 41304,
+        "established_min": 1000,
+        "established_max": 1000,
+        "tcp_tx_queue_peak": 4600,
+        "tcp_rx_queue_peak": 278
+      },
+      "log_growth_bytes": 43409637,
+      "steady_log_bytes_per_second": 661925.1289557496,
+      "readiness_connections": 1,
+      "server_exit_after_cleanup": -15,
+      "error_log_count": 0,
+      "capacity_flags": [],
+      "capacity_pass": true
+    },
+    {
+      "clients": 2000,
+      "server_command": [
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/apps/device_manager/device_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--threads",
+        "3",
+        "--heartbeat-timeout-seconds",
+        "30",
+        "--heartbeat-scan-seconds",
+        "1"
+      ],
+      "generator_command": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+        "--clients",
+        "2000",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--connect-rate",
+        "100",
+        "--heartbeat-interval",
+        "1",
+        "--status-interval",
+        "1",
+        "--duration",
+        "60",
+        "--output",
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/2000/load.json"
+      ],
+      "stable": true,
+      "server_pid": 144909,
+      "server_start_ticks": "3861484",
+      "cumulative_received_frames": 264343,
+      "cumulative_rejected_frames": 0,
+      "checks": {
+        "no_resource_pressure": true,
+        "requests_acknowledged": true,
+        "no_missed_deadlines": true,
+        "generator_exit_ok": true,
+        "server_alive": true,
+        "all_live_at_steady_start": true,
+        "server_registered_all": true,
+        "frames_reconciled": true,
+        "types_reconciled": true,
+        "no_rejected_frames": true,
+        "no_invalid_lengths": true,
+        "no_heartbeat_timeouts": true,
+        "all_connections_closed": true,
+        "registry_empty": true,
+        "fd_restored": true,
+        "samples_available": true
+      },
+      "load": {
+        "options": {
+          "clients": 2000,
+          "connect_rate": 100.0,
+          "heartbeat_interval": 1.0,
+          "status_interval": 1.0,
+          "duration": 60.0,
+          "host": "127.0.0.1",
+          "port": 19518,
+          "ack_timeout": 5,
+          "output": "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/2000/load.json"
+        },
+        "requested_clients": 2000,
+        "connected": 2000,
+        "registered": 2000,
+        "register_failed": 0,
+        "connect_failed": 0,
+        "disconnected_unexpectedly": 0,
+        "normal_disconnects": 2000,
+        "sent_messages": 264343,
+        "acked_messages": 264343,
+        "protocol_errors": 0,
+        "tx_application_bytes": 24346807,
+        "rx_application_bytes": 24737478,
+        "missed_deadlines": 0,
+        "peak_active": 2000,
+        "steady_start_live_registered": 2000,
+        "server_rejections": 0,
+        "sent_by_type": {
+          "register": 2000,
+          "config_snapshot": 2000,
+          "heartbeat": 140343,
+          "status_report": 120000
+        },
+        "acked_by_type": {
+          "register": 2000,
+          "config_snapshot": 2000,
+          "heartbeat": 140343,
+          "status_report": 120000
+        },
+        "steady_acked_by_type": {
+          "heartbeat": 120000,
+          "status_report": 119997
+        },
+        "steady_messages": 239997,
+        "steady_msg_per_second": 3999.95,
+        "steady_start": 38636.757895973,
+        "steady_end": 38696.757895973,
+        "elapsed_seconds": 81.59821643399482,
+        "ack_rtt_ms": {
+          "count": 239997,
+          "max": 40.92005699931178,
+          "p50": 0.26371200510766357,
+          "p95": 0.7278929988387972,
+          "p99": 2.3170619970187545
+        },
+        "scheduling_lag_ms": {
+          "count": 240000,
+          "max": 43.4618360013701,
+          "p50": 0.3805879969149828,
+          "p95": 1.4238709991332144,
+          "p99": 4.669911999371834
+        },
+        "errors": []
+      },
+      "server_events": {
+        "connections_up": 2001,
+        "connections_down": 2001,
+        "registered": 2000,
+        "duplicate_registration_rejected": 0,
+        "received_frames": 264343,
+        "rejected_frames": 0,
+        "heartbeat_timeouts": 0,
+        "invalid_frame_lengths": 0,
+        "online_peak": 2000,
+        "final_online_from_events": 0,
+        "registry_removals": 2000,
+        "unique_registry_removals": 2000,
+        "observed_empty_on_registered_close": true,
+        "last_logged_online": 0,
+        "by_type": {
+          "register": 2000,
+          "heartbeat": 140343,
+          "status_report": 120000,
+          "config_snapshot": 2000
+        }
+      },
+      "server_baseline": {
+        "time": 38615.193058243,
+        "cpu_seconds": 0.0,
+        "rss_kib": 4468,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 175,
+        "majflt": 0,
+        "voluntary": 9,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "144909": {
+            "cpu_seconds": 0.0,
+            "minflt": 147,
+            "majflt": 0,
+            "voluntary": 9,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144910": {
+            "cpu_seconds": 0.0,
+            "minflt": 20,
+            "majflt": 0,
+            "voluntary": 5,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "144911": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 1,
+            "name": "device_server"
+          },
+          "144912": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          }
+        },
+        "pid": 144909,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46316225,
+          "idle": 45969755
+        }
+      },
+      "server_after_disconnect": {
+        "time": 38697.464493178,
+        "cpu_seconds": 48.08,
+        "rss_kib": 14316,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 2637,
+        "majflt": 0,
+        "voluntary": 5538,
+        "involuntary": 4,
+        "name": "device_server",
+        "tasks": {
+          "144909": {
+            "cpu_seconds": 0.7,
+            "minflt": 1713,
+            "majflt": 0,
+            "voluntary": 5538,
+            "involuntary": 4,
+            "name": "device_server"
+          },
+          "144910": {
+            "cpu_seconds": 15.76,
+            "minflt": 314,
+            "majflt": 0,
+            "voluntary": 150593,
+            "involuntary": 173,
+            "name": "device_server"
+          },
+          "144911": {
+            "cpu_seconds": 15.78,
+            "minflt": 305,
+            "majflt": 0,
+            "voluntary": 150595,
+            "involuntary": 195,
+            "name": "device_server"
+          },
+          "144912": {
+            "cpu_seconds": 15.83,
+            "minflt": 305,
+            "majflt": 0,
+            "voluntary": 149942,
+            "involuntary": 172,
+            "name": "device_server"
+          }
+        },
+        "pid": 144909,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46414791,
+          "idle": 46052333
+        }
+      },
+      "server_steady": {
+        "sample_count": 202,
+        "sampled_seconds": 59.57487121899612,
+        "cpu_mean_percent": 69.39167329130251,
+        "cpu_peak_percent": 89.43876452900142,
+        "rss_peak_kib": 14272,
+        "fd_peak": 2016,
+        "threads_peak": 4,
+        "fault_delta": {
+          "minflt": 2,
+          "majflt": 0
+        },
+        "tasks": {
+          "144911": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 23.080200961669316,
+            "cpu_max_5s_percent": 24.12003995463697,
+            "minflt_delta": 1,
+            "majflt_delta": 0,
+            "voluntary_delta": 132630,
+            "involuntary_delta": 153
+          },
+          "144912": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 23.130557763767506,
+            "cpu_max_5s_percent": 23.924028968499126,
+            "minflt_delta": 1,
+            "majflt_delta": 0,
+            "voluntary_delta": 132093,
+            "involuntary_delta": 138
+          },
+          "144909": {
+            "name": "device_server",
+            "role": "main",
+            "cpu_mean_percent": 0.050356802098187554,
+            "cpu_max_5s_percent": 0.19991478416425507,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 121,
+            "involuntary_delta": 1
+          },
+          "144910": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 23.11377216306811,
+            "cpu_max_5s_percent": 24.319379127815814,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 132609,
+            "involuntary_delta": 143
+          }
+        },
+        "host_busy_percent": 18.25508255644165,
+        "rss_first_kib": 14264,
+        "rss_last_kib": 14272,
+        "established_min": 2000,
+        "established_max": 2000,
+        "tcp_tx_queue_peak": 10948,
+        "tcp_rx_queue_peak": 376
+      },
+      "generator_steady": {
+        "sample_count": 203,
+        "sampled_seconds": 59.8728771649985,
+        "cpu_mean_percent": 65.17141291284223,
+        "cpu_peak_percent": 96.81962844913024,
+        "rss_peak_kib": 59480,
+        "fd_peak": 2007,
+        "threads_peak": 1,
+        "fault_delta": {
+          "minflt": 66940,
+          "majflt": 0
+        },
+        "tasks": {
+          "144918": {
+            "name": "python3",
+            "role": "main",
+            "cpu_mean_percent": 65.17141291284223,
+            "cpu_max_5s_percent": 82.99447941462924,
+            "minflt_delta": 66937,
+            "majflt_delta": 0,
+            "voluntary_delta": 120557,
+            "involuntary_delta": 1445
+          }
+        },
+        "host_busy_percent": 18.277707148744742,
+        "rss_first_kib": 38000,
+        "rss_last_kib": 59480,
+        "established_min": 2000,
+        "established_max": 2000,
+        "tcp_tx_queue_peak": 11040,
+        "tcp_rx_queue_peak": 556
+      },
+      "log_growth_bytes": 89880563,
+      "steady_log_bytes_per_second": 1319932.3271566734,
+      "readiness_connections": 1,
+      "server_exit_after_cleanup": -15,
+      "error_log_count": 0,
+      "capacity_flags": [],
+      "capacity_pass": true
+    },
+    {
+      "clients": 5000,
+      "server_command": [
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/apps/device_manager/device_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--threads",
+        "3",
+        "--heartbeat-timeout-seconds",
+        "30",
+        "--heartbeat-scan-seconds",
+        "1"
+      ],
+      "generator_command": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/wang/workspace/muduo/muduo-device-manager/scripts/load_devices.py",
+        "--clients",
+        "5000",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19518",
+        "--connect-rate",
+        "100",
+        "--heartbeat-interval",
+        "1",
+        "--status-interval",
+        "1",
+        "--duration",
+        "60",
+        "--output",
+        "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/5000/load.json"
+      ],
+      "stable": false,
+      "server_pid": 145412,
+      "server_start_ticks": "3870254",
+      "cumulative_received_frames": 677169,
+      "cumulative_rejected_frames": 0,
+      "checks": {
+        "no_resource_pressure": false,
+        "requests_acknowledged": true,
+        "no_missed_deadlines": false,
+        "generator_exit_ok": false,
+        "server_alive": true,
+        "all_live_at_steady_start": true,
+        "server_registered_all": true,
+        "frames_reconciled": true,
+        "types_reconciled": true,
+        "no_rejected_frames": true,
+        "no_invalid_lengths": true,
+        "no_heartbeat_timeouts": true,
+        "all_connections_closed": true,
+        "registry_empty": true,
+        "fd_restored": true,
+        "samples_available": true
+      },
+      "load": {
+        "options": {
+          "clients": 5000,
+          "connect_rate": 100.0,
+          "heartbeat_interval": 1.0,
+          "status_interval": 1.0,
+          "duration": 60.0,
+          "host": "127.0.0.1",
+          "port": 19518,
+          "ack_timeout": 5,
+          "output": "/home/wang/workspace/muduo/muduo-device-manager/build-capacity-20260918/capacity-run/5000/load.json"
+        },
+        "requested_clients": 5000,
+        "connected": 5000,
+        "registered": 5000,
+        "register_failed": 0,
+        "connect_failed": 0,
+        "disconnected_unexpectedly": 0,
+        "normal_disconnects": 5000,
+        "sent_messages": 677169,
+        "acked_messages": 677169,
+        "protocol_errors": 0,
+        "tx_application_bytes": 54887661,
+        "rx_application_bytes": 63620902,
+        "missed_deadlines": 76826,
+        "peak_active": 5000,
+        "steady_start_live_registered": 5000,
+        "server_rejections": 0,
+        "sent_by_type": {
+          "register": 5000,
+          "config_snapshot": 5000,
+          "heartbeat": 442487,
+          "status_report": 224682
+        },
+        "acked_by_type": {
+          "register": 5000,
+          "config_snapshot": 5000,
+          "heartbeat": 442487,
+          "status_report": 224682
+        },
+        "steady_acked_by_type": {
+          "heartbeat": 296477,
+          "status_report": 223481
+        },
+        "steady_messages": 519958,
+        "steady_msg_per_second": 8665.966666666667,
+        "steady_start": 38760.080583472,
+        "steady_end": 38820.080583472,
+        "elapsed_seconds": 117.5665832740051,
+        "ack_rtt_ms": {
+          "count": 519958,
+          "max": 660.6804969997029,
+          "p50": 257.6528010031325,
+          "p95": 437.13089499942726,
+          "p99": 515.2408829962951
+        },
+        "scheduling_lag_ms": {
+          "count": 522497,
+          "max": 1129.8011819962994,
+          "p50": 340.3295729949605,
+          "p95": 806.8764280033065,
+          "p99": 974.3507039966062
+        },
+        "errors": []
+      },
+      "server_events": {
+        "connections_up": 5001,
+        "connections_down": 5001,
+        "registered": 5000,
+        "duplicate_registration_rejected": 0,
+        "received_frames": 677169,
+        "rejected_frames": 0,
+        "heartbeat_timeouts": 0,
+        "invalid_frame_lengths": 0,
+        "online_peak": 5000,
+        "final_online_from_events": 0,
+        "registry_removals": 5000,
+        "unique_registry_removals": 5000,
+        "observed_empty_on_registered_close": true,
+        "last_logged_online": 0,
+        "by_type": {
+          "register": 5000,
+          "heartbeat": 442487,
+          "status_report": 224682,
+          "config_snapshot": 5000
+        }
+      },
+      "server_baseline": {
+        "time": 38702.895164037,
+        "cpu_seconds": 0.0,
+        "rss_kib": 4440,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 174,
+        "majflt": 0,
+        "voluntary": 9,
+        "involuntary": 0,
+        "name": "device_server",
+        "tasks": {
+          "145412": {
+            "cpu_seconds": 0.0,
+            "minflt": 146,
+            "majflt": 0,
+            "voluntary": 9,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "145413": {
+            "cpu_seconds": 0.0,
+            "minflt": 20,
+            "majflt": 0,
+            "voluntary": 4,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "145414": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 1,
+            "involuntary": 0,
+            "name": "device_server"
+          },
+          "145415": {
+            "cpu_seconds": 0.0,
+            "minflt": 4,
+            "majflt": 0,
+            "voluntary": 2,
+            "involuntary": 0,
+            "name": "device_server"
+          }
+        },
+        "pid": 145412,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46421331,
+          "idle": 46058260
+        }
+      },
+      "server_after_disconnect": {
+        "time": 38821.73656647,
+        "cpu_seconds": 86.09,
+        "rss_kib": 28776,
+        "threads": 4,
+        "fd": 16,
+        "minflt": 6258,
+        "majflt": 0,
+        "voluntary": 15882,
+        "involuntary": 3,
+        "name": "device_server",
+        "tasks": {
+          "145412": {
+            "cpu_seconds": 1.71,
+            "minflt": 4054,
+            "majflt": 0,
+            "voluntary": 15882,
+            "involuntary": 3,
+            "name": "device_server"
+          },
+          "145413": {
+            "cpu_seconds": 28.1,
+            "minflt": 747,
+            "majflt": 0,
+            "voluntary": 317583,
+            "involuntary": 557,
+            "name": "device_server"
+          },
+          "145414": {
+            "cpu_seconds": 28.16,
+            "minflt": 729,
+            "majflt": 0,
+            "voluntary": 317233,
+            "involuntary": 564,
+            "name": "device_server"
+          },
+          "145415": {
+            "cpu_seconds": 28.1,
+            "minflt": 728,
+            "majflt": 0,
+            "voluntary": 316214,
+            "involuntary": 567,
+            "name": "device_server"
+          }
+        },
+        "pid": 145412,
+        "nofile": "Max open files            1048576              1048576              files",
+        "tcp_states": {
+          "0A": 1
+        },
+        "tcp_queues_bytes": {
+          "tx": 0,
+          "rx": 0
+        },
+        "host_cpu": {
+          "total": 46564071,
+          "idle": 46171963
+        }
+      },
+      "server_steady": {
+        "sample_count": 163,
+        "sampled_seconds": 59.510315227998944,
+        "cpu_mean_percent": 97.04199982598861,
+        "cpu_peak_percent": 142.59980210443334,
+        "rss_peak_kib": 28716,
+        "fd_peak": 5016,
+        "threads_peak": 4,
+        "fault_delta": {
+          "minflt": 7,
+          "majflt": 0
+        },
+        "tasks": {
+          "145415": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 32.33052946583586,
+            "cpu_max_5s_percent": 33.996552661663436,
+            "minflt_delta": 2,
+            "majflt_delta": 0,
+            "voluntary_delta": 222502,
+            "involuntary_delta": 419
+          },
+          "145412": {
+            "name": "device_server",
+            "role": "main",
+            "cpu_mean_percent": 0.11762666645574385,
+            "cpu_max_5s_percent": 0.199357653293588,
+            "minflt_delta": 0,
+            "majflt_delta": 0,
+            "voluntary_delta": 146,
+            "involuntary_delta": 0
+          },
+          "145413": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 32.2969218468485,
+            "cpu_max_5s_percent": 33.996552661663436,
+            "minflt_delta": 3,
+            "majflt_delta": 0,
+            "voluntary_delta": 223142,
+            "involuntary_delta": 413
+          },
+          "145414": {
+            "name": "device_server",
+            "role": "io",
+            "cpu_mean_percent": 32.33052946583586,
+            "cpu_max_5s_percent": 34.102968929442646,
+            "minflt_delta": 2,
+            "majflt_delta": 0,
+            "voluntary_delta": 223168,
+            "involuntary_delta": 409
+          }
+        },
+        "host_busy_percent": 25.965590133411727,
+        "rss_first_kib": 28688,
+        "rss_last_kib": 28716,
+        "established_min": 5000,
+        "established_max": 5000,
+        "tcp_tx_queue_peak": 190,
+        "tcp_rx_queue_peak": 84569
+      },
+      "generator_steady": {
+        "sample_count": 163,
+        "sampled_seconds": 59.62889025700133,
+        "cpu_mean_percent": 101.91368603051387,
+        "cpu_peak_percent": 125.41531385597654,
+        "rss_peak_kib": 112360,
+        "fd_peak": 5007,
+        "threads_peak": 1,
+        "fault_delta": {
+          "minflt": 1048838,
+          "majflt": 0
+        },
+        "tasks": {
+          "145416": {
+            "name": "python3",
+            "role": "main",
+            "cpu_mean_percent": 101.91368603051387,
+            "cpu_max_5s_percent": 103.7123951670629,
+            "minflt_delta": 1048835,
+            "majflt_delta": 0,
+            "voluntary_delta": 2,
+            "involuntary_delta": 695
+          }
+        },
+        "host_busy_percent": 25.97702436089384,
+        "rss_first_kib": 65808,
+        "rss_last_kib": 112360,
+        "established_min": 5000,
+        "established_max": 5000,
+        "tcp_tx_queue_peak": 95,
+        "tcp_rx_queue_peak": 42076
+      },
+      "log_growth_bytes": 171066542,
+      "steady_log_bytes_per_second": 1997912.1280975542,
+      "readiness_connections": 1,
+      "server_exit_after_cleanup": -15,
+      "error_log_count": 0,
+      "capacity_flags": [
+        "no_resource_pressure",
+        "no_missed_deadlines",
+        "generator_exit_ok",
+        "p99_gt_50ms_and_5x_baseline"
+      ],
+      "capacity_pass": false
+    }
+  ]
+}

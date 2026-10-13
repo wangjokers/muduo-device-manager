@@ -429,7 +429,8 @@ bool parseConfigSnapshotRequest(
     *request = parsed;
     return true;
 }
-
+/*把采集好的网络信息结构体（ConfigSnapshotRequest），序列化成一段文本报文（body），
+给后面 TCP 发送用。不是发请求，是组装【网络配置快照上报报文】。*/
 bool buildConfigSnapshotRequest(
     const ConfigSnapshotRequest &request,
     std::string *body,

@@ -42,8 +42,8 @@ private:
     // 可读写事件回调
     void onMessage(const TcpConnectionPtr &conn, Buffer *buf, Timestamp time)
     {
-        std::string msg = buf->retrieveAllAsString();
-        conn->send(msg);
+        std::string msg = buf->retrieveAllAsString();//取出收到的数据
+        conn->send(msg);    //原样发回客户端
         // conn->shutdown();   // 关闭写端 底层响应EPOLLHUP => 执行closeCallback_
     }
     TcpServer server_;

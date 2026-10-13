@@ -8,7 +8,9 @@
 通过 `ConfigSnapshotAdapter` 转换为 `ConfigSnapshotRequest`，按配置周期编码和发送。
 服务端校验并保存最新快照、返回 `config_snapshot_ack`，Agent 会校验 ACK 类型、状态和
 设备 ID。当前已经形成内存态端到端上报闭环；服务端已能从本地目录加载并严格校验
-期望配置基线，但还没有持久化、实际快照差异检测或漂移告警。
+期望配置基线，并对实际快照执行默认路由、DNS、关键接口状态和可选 IPv4 的字段级比较。
+当前没有持久化、配置下发或漂移告警状态机。服务端可选的 HTTP 管理页面展示采集和诊断结果，
+详见 [HTTP 管理与演示](../../docs/management-http.md)。
 
 ## 协议
 

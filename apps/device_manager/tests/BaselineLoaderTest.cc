@@ -28,8 +28,12 @@ class TempDirectory
 public:
     TempDirectory()
     {
-        char path[] = "/tmp/muduo-baseline-loader-test-XXXXXX";
-        const char *created = ::mkdtemp(path);
+        const char *tmp = ::getenv("TMPDIR");
+        const std::string pattern = std::string(tmp ? tmp : "/tmp") +
+            "/muduo-baseline-loader-test-XXXXXX";
+        std::vector<char> path(pattern.begin(), pattern.end());
+        path.push_back('\0');
+        const char *created = ::mkdtemp(path.data());
         if (created != nullptr)
         {
             path_ = created;

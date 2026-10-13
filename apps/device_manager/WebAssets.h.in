@@ -1,0 +1,4 @@
+#pragma once
+static const char kWebIndex[] = R"WEBASSET(@WEB_INDEX@)WEBASSET";
+static const char kWebCss[] = R"WEBASSET(@WEB_CSS@)WEBASSET";
+static const char kWebJs[] = R"WEBASSET(@WEB_JS@)WEBASSET";

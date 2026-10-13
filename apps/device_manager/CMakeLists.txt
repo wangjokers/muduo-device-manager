@@ -1,4 +1,12 @@
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    web/index.html web/app.css web/app.js)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/web/index.html" WEB_INDEX)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/web/app.css" WEB_CSS)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/web/app.js" WEB_JS)
+configure_file(WebAssets.h.in WebAssets.h @ONLY)
 set(DEVICE_MANAGER_SOURCES
+    ManagementState.cc
+    ManagementHttp.cc
     BaselineLoader.cc
     ConfigDiffEngine.cc
     ConfigSnapshotProtocol.cc
@@ -12,6 +20,7 @@ set(DEVICE_MANAGER_SOURCES
 add_library(device_manager_core STATIC ${DEVICE_MANAGER_SOURCES})
 target_include_directories(device_manager_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_BINARY_DIR}
     ${CMAKE_SOURCE_DIR}/include
 )
 target_link_libraries(device_manager_core muduo_core ${LIBS})
@@ -65,6 +74,9 @@ add_test(
     NAME baseline_loader_test
     COMMAND baseline_loader_test
 )
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test-tmp")
+set_tests_properties(baseline_loader_test PROPERTIES
+    ENVIRONMENT "TMPDIR=${CMAKE_BINARY_DIR}/test-tmp")
 
 add_executable(
     config_diff_engine_test
@@ -138,4 +150,19 @@ if(PYTHON3_EXECUTABLE)
             --agent $<TARGET_FILE:mock_device_agent>
     )
     set_tests_properties(device_manager_integration_test PROPERTIES TIMEOUT 45)
+    set_tests_properties(device_manager_integration_test PROPERTIES
+        ENVIRONMENT "TMPDIR=${CMAKE_BINARY_DIR}/test-tmp")
+endif()
+
+add_executable(management_state_test tests/ManagementStateTest.cc)
+target_link_libraries(management_state_test device_manager_core ${LIBS})
+add_test(NAME management_state_test COMMAND management_state_test)
+set_tests_properties(management_state_test PROPERTIES TIMEOUT 20)
+if(PYTHON3_EXECUTABLE)
+    add_test(NAME management_web_integration_test
+        COMMAND ${PYTHON3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/ManagementWebIntegrationTest.py
+        --server $<TARGET_FILE:device_server>
+        --agent $<TARGET_FILE:raspi_device_agent>
+        --output ${CMAKE_BINARY_DIR}/web-test-evidence)
+    set_tests_properties(management_web_integration_test PROPERTIES TIMEOUT 60)
 endif()
